@@ -8,6 +8,7 @@
   v5  2026-12-13  Diagnóstico do microfone (toque no v5), espera o microfone do Claude carregar, não tenta voz onde ela é bloqueada
   v6  2026-12-13  App instalável no celular (ícone na tela inicial, tela cheia, funciona com sinal fraco) e botão "Instalar"
   v7  2026-12-13  Identidade da Calhas Arruda: logo no app, no PDF e no ícone; cores amarelo/vermelho/preto; exemplos de calhas
+  v9  2026-12-13  Endereço da obra/instalação: falado depois do nome do cliente (pode pular), aparece na tela e no PDF
   v8  2026-12-13  PDF: letras maiores, linhas mais altas, quadro de serviços ocupa a folha, total em destaque; tira "o valor de" do começo da descrição
 -->
 <html lang="pt-BR">
@@ -51,7 +52,7 @@ header h1{font-size:20px;font-weight:900;margin:0;flex:1;line-height:1.1;overflo
 <header>
   <img id="hlogo" alt="">
   <h1 id="empresa">Calhas Arruda</h1>
-  <button id="vtag" aria-label="Diagnóstico">v8</button>
+  <button id="vtag" aria-label="Diagnóstico">v9</button>
   <button class="ib" id="bHist" aria-label="Orçamentos feitos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
   <button class="ib" id="bCfg" aria-label="Configurar empresa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15.2H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -105,6 +106,10 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
 
   <button class="big mic hide" id="bMic" aria-label="Apertar para falar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></button>
 
+  <div class="row hide" id="rPular">
+    <button class="act" id="bPular" style="background:var(--gray);color:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l7 7-7 7M13 5l7 7-7 7"/></svg>Pular</button>
+  </div>
+
   <div class="row hide" id="rConf">
     <button class="act r" id="bNao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>Errado</button>
     <button class="act g" id="bSim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>Certo</button>
@@ -130,6 +135,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
 #lista{width:100%;max-width:620px;margin:0 auto;padding:0 16px 24px}
 #lista .card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px}
 #cli{font-weight:900;font-size:19px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+#endl{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-weight:700;color:var(--soft);background:none;padding:4px 0;text-align:left;width:100%;min-height:44px}
+#endl svg{width:22px;height:22px;flex:none}
 #cli svg{width:22px;height:22px;flex:none}
 .it{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .it span{flex:1;font-weight:700}
@@ -141,6 +148,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
 </style>
 <section id="lista" class="hide"><div class="card">
   <p id="cli"></p>
+  <button id="endl" aria-label="Endereço da obra"></button>
   <div id="itens"></div>
   <div id="tot"><small>Total</small><span id="totv">R$ 0,00</span></div>
 </div></section>
@@ -187,7 +195,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
-const VERSAO='v8';
+const VERSAO='v9';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -253,6 +261,8 @@ function parseItem(raw){
  if(!desc)desc='Serviço';
  desc=desc[0].toUpperCase()+desc.slice(1);
  return{desc,qtd,unit:Math.round(preco*100)/100}}
+function parseEnd(raw){let s=raw.trim().replace(/[.!?]+$/,'').replace(/^((o |a )?(endereço|endereco)( da obra| da instalação| do cliente)?( é| fica)?|fica( na| no| em)?|é( na| no)?)\s+/i,'');
+ const P=/^(da|de|do|das|dos|e|em|na|no)$/i;return s.split(/\s+/).map((w,i)=>i&&P.test(w)?w.toLowerCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' ').replace(/\s+,/g,',')}
 function parseNome(raw){let s=raw.trim().replace(/[.!?]+$/,'').replace(/^(o |a )?(nome (do|da) )?(cliente|cliente é|é|para|pra|pro|para o|para a)\s+/i,'').replace(/^(o|a|é)\s+/i,'');
  return s.split(/\s+/).map(w=>/^(da|de|do|das|dos|e)$/i.test(w)?w.toLowerCase():w[0].toUpperCase()+w.slice(1)).join(' ')}
 
@@ -341,17 +351,19 @@ function checaMic(){
 const TXT={
  inicio:['Novo orçamento','Aperte o botão amarelo para fazer um orçamento novo.'],
  cliente:['Fale o nome do cliente','Aperte o microfone vermelho e fale o nome do cliente.'],
+ endereco:['Fale o endereço da obra','Aperte o microfone e fale o endereço da instalação. Se não precisar, aperte o botão cinza para pular.'],
  item:['Fale o serviço e o valor','Aperte o microfone e fale o serviço e o valor. Por exemplo: dez metros de calha, oitenta reais o metro.']};
 function tela(s,falar){st=s;
- const vis={bNovo:s==='inicio',bMic:s==='cliente'||s==='item',rConf:s==='confCli'||s==='confItem',rMenu:s==='menu',rPronto:s==='pronto',teclado:s==='cliente'||s==='item'};
+ const vis={bNovo:s==='inicio',bMic:s==='cliente'||s==='endereco'||s==='item',rPular:s==='endereco',rConf:s==='confCli'||s==='confEnd'||s==='confItem',rMenu:s==='menu',rPronto:s==='pronto',teclado:s==='cliente'||s==='endereco'||s==='item'};
  for(const k in vis)$(k).classList.toggle('hide',!vis[k]);
  if(s!=='inicio')$('bInst').classList.add('hide');else if(instEv)$('bInst').classList.remove('hide');
- if(!(s==='cliente'||s==='item'))$('digitar').classList.add('hide');
- if(TXT[s]){$('ptxt').textContent=TXT[s][0];$('fala').className='';$('fala').textContent=s==='item'?'Ex.: “10 metros de calha, 80 reais o metro” ou “troca do rufo, 350 reais”':'';if(falar!==false)say(TXT[s][1])}
+ if(!(s==='cliente'||s==='endereco'||s==='item'))$('digitar').classList.add('hide');
+ if(TXT[s]){$('ptxt').textContent=TXT[s][0];$('fala').className='';$('fala').textContent=s==='item'?'Ex.: “10 metros de calha, 80 reais o metro” ou “troca do rufo, 350 reais”':s==='endereco'?'Ex.: “Rua das Flores, 120, Vila Arens”':'';if(falar!==false)say(TXT[s][1])}
  $('lista').classList.toggle('hide',!q||s==='inicio');desenha()}
 function mostra(html,falado,titulo){$('ptxt').textContent=titulo;$('fala').className='ok';$('fala').innerHTML=html;say(falado)}
 function recebe(txt){
  $('digitar').classList.add('hide');$('txt').value='';
+ if(st==='endereco'){pend=parseEnd(txt);tela('confEnd',false);mostra(esc(pend),'Endereço da obra: '+pend+'. Está certo?','Está certo?');return}
  if(st==='cliente'){pend=parseNome(txt);tela('confCli',false);mostra(esc(pend),'Cliente: '+pend+'. Está certo? Verde é certo, vermelho é errado.','Está certo?');return}
  if(st==='item'){const it=parseItem(txt);
   if(!it||!it.unit){$('fala').className='';$('fala').textContent='Não entendi o valor: “'+txt+'”';say('Não entendi o valor. Aperte o microfone e fale de novo o serviço e o valor.');return}
@@ -362,6 +374,7 @@ function recebe(txt){
 function total(){return q?q.itens.reduce((s,i)=>s+i.qtd*i.unit,0):0}
 function desenha(){if(!q)return;
  $('cli').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'+esc(q.cliente||'Cliente');
+ $('endl').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'+(q.endereco?esc(q.endereco):'Sem endereço da obra');$('endl').classList.toggle('hide',st==='cliente'||st==='confCli'||(st==='pronto'&&!q.endereco));
  $('itens').innerHTML=q.itens.map((i,n)=>'<div class="it"><span>'+esc(i.desc)+(i.qtd>1?' ('+i.qtd+' × '+brl(i.unit)+')':'')+'</span><em>'+brl(i.qtd*i.unit)+'</em>'+(st==='pronto'?'':'<button data-n="'+n+'" aria-label="Apagar item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>')+'</div>').join('');
  $('totv').textContent=brl(total())}
 function menu(){tela('menu',false);$('ptxt').textContent='Mais algum serviço?';$('fala').className='';$('fala').textContent='';
@@ -373,9 +386,12 @@ $('teclado').onclick=mostraTeclado;
 $('digitar').onsubmit=e=>{e.preventDefault();const v=$('txt').value.trim();if(v)recebe(v)};
 $('ouvir').onclick=()=>say(ultimaFala||TXT.inicio[1]);
 $('bSim').onclick=()=>{
- if(st==='confCli'){q.cliente=pend;tela('item');return}
+ if(st==='confCli'){q.cliente=pend;tela('endereco');return}
+ if(st==='confEnd'){q.endereco=pend;q.itens.length?menu():tela('item');return}
  if(st==='confItem'){q.itens.push(pend);menu()}};
-$('bNao').onclick=()=>{if(st==='confCli')tela('cliente');else tela('item')};
+$('bNao').onclick=()=>{if(st==='confCli')tela('cliente');else if(st==='confEnd')tela('endereco');else tela('item')};
+$('bPular').onclick=()=>{q.endereco=q.endereco||'';q.itens.length?menu():tela('item')};
+$('endl').onclick=()=>{if(q&&st!=='pronto')tela('endereco')};
 $('bMais').onclick=()=>tela('item');
 $('itens').onclick=e=>{const b=e.target.closest('button[data-n]');if(!b)return;const it=q.itens.splice(+b.dataset.n,1)[0];desenha();say('Apaguei: '+it.desc+'. Total agora: '+ext(total())+'.');if(!q.itens.length&&st==='menu')tela('item',false)};
 $('bFim').onclick=()=>{
@@ -409,13 +425,14 @@ function gerarPDF(o){
  d.setTextColor(20,24,31);
  const dias=+cfg.val||15;
  // cliente
- let y=50;d.setDrawColor(210,205,190);d.setLineWidth(.3);d.roundedRect(M,y,W-2*M,20,2,2,'S');
+ let y=50;const bh=o.endereco?30:20;d.setDrawColor(210,205,190);d.setLineWidth(.3);d.roundedRect(M,y,W-2*M,bh,2,2,'S');
  d.setFont('helvetica','bold');d.setFontSize(9);d.setTextColor(110,110,110);d.text('CLIENTE',M+4,y+6);
  d.text('VALIDADE',W-M-4,y+6,{align:'right'});
  d.setTextColor(20,24,31);d.setFontSize(17);d.text(o.cliente||'-',M+4,y+15,{maxWidth:120});
  d.setFont('helvetica','normal');d.setFontSize(11);d.text(dias+' dias (até '+dataBR(o.data+dias*864e5)+')',W-M-4,y+15,{align:'right'});
+ if(o.endereco){d.setFont('helvetica','bold');d.setFontSize(9);d.setTextColor(110,110,110);d.text('ENDEREÇO DA OBRA',M+4,y+23.5);d.setTextColor(20,24,31);d.setFont('helvetica','normal');d.setFontSize(11.5);d.text(String(o.endereco),M+40,y+23.7,{maxWidth:W-2*M-44})}
  // tabela
- y+=28;const X0=M,X1=W-M,B1=112,B2=128,B3=160,CQ=(B1+B2)/2,CU=B3-3,CT=X1-3,DW=B1-X0-6;
+ y+=bh+8;const X0=M,X1=W-M,B1=112,B2=128,B3=160,CQ=(B1+B2)/2,CU=B3-3,CT=X1-3,DW=B1-X0-6;
  d.setFillColor(245,228,59);d.rect(X0,y,X1-X0,11,'F');
  d.setFont('helvetica','bold');d.setFontSize(11);
  d.text('Descrição do serviço',X0+3,y+7.3);d.text('Qtd',CQ,y+7.3,{align:'center'});d.text('Valor unit.',CU,y+7.3,{align:'right'});d.text('Total',CT,y+7.3,{align:'right'});
@@ -462,12 +479,12 @@ async function enviar(o){
  say(salvo?'PDF salvo no celular, na pasta de downloads.':'Não consegui salvar o PDF.')}
 /* ---------- histórico ---------- */
 function abreHist(){const h=store.get('orc.hist',[]);
- $('histL').innerHTML=h.length?h.map((o,n)=>'<div class="hrow"><div><b>'+esc(o.cliente||'Cliente')+'</b><small>Nº '+String(o.num).padStart(4,'0')+' · '+dataBR(o.data)+' · '+brl(o.itens.reduce((s,i)=>s+i.qtd*i.unit,0))+'</small></div><button class="b" data-o="'+n+'" data-a="ouvir" aria-label="Ouvir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button><button class="g" data-o="'+n+'" data-a="env" aria-label="Enviar de novo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>').join(''):'<p class="note">Nenhum orçamento ainda.</p>';
+ $('histL').innerHTML=h.length?h.map((o,n)=>'<div class="hrow"><div><b>'+esc(o.cliente||'Cliente')+'</b>'+(o.endereco?'<small>'+esc(o.endereco)+'</small><br>':'')+'<small>Nº '+String(o.num).padStart(4,'0')+' · '+dataBR(o.data)+' · '+brl(o.itens.reduce((s,i)=>s+i.qtd*i.unit,0))+'</small></div><button class="b" data-o="'+n+'" data-a="ouvir" aria-label="Ouvir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button><button class="g" data-o="'+n+'" data-a="env" aria-label="Enviar de novo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>').join(''):'<p class="note">Nenhum orçamento ainda.</p>';
  $('hist').classList.remove('hide');say(h.length?'Aqui estão os orçamentos feitos. O botão amarelo lê, o verde envia de novo.':'Nenhum orçamento ainda.')}
 $('bHist').onclick=abreHist;$('histX').onclick=()=>$('hist').classList.add('hide');
 $('histL').onclick=e=>{const b=e.target.closest('button[data-o]');if(!b)return;const o=store.get('orc.hist',[])[+b.dataset.o];if(!o)return;
  if(b.dataset.a==='env')enviar(o);
- else say('Orçamento para '+o.cliente+'. '+o.itens.map(i=>i.desc+', '+ext(i.qtd*i.unit)).join('. ')+'. Total: '+ext(o.itens.reduce((s,i)=>s+i.qtd*i.unit,0))+'.')};
+ else say('Orçamento para '+o.cliente+'. '+(o.endereco?'Endereço: '+o.endereco+'. ':'')+o.itens.map(i=>i.desc+', '+ext(i.qtd*i.unit)).join('. ')+'. Total: '+ext(o.itens.reduce((s,i)=>s+i.qtd*i.unit,0))+'.')};
 
 /* ---------- configuração ---------- */
 const F=$('cfgF');
