@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<!--
+  Orçamento falado — histórico de versões
+  v1  2026-12-13  Primeira versão: voz, leitura em voz alta, PDF, histórico, dados da empresa
+  v2  2026-12-13  Microfone: toque para começar/terminar, silêncio encerra, mostra o motivo do erro
+  v3  2026-12-13  Salva o PDF no celular antes de abrir o compartilhar/WhatsApp; número da versão no app
+  v4  2026-12-13  Botão "Ativar microfone" (pede a permissão), instruções para desbloquear e avisos de onde o app foi aberto
+  v5  2026-12-13  Diagnóstico do microfone (toque no v5), espera o microfone do Claude carregar, não tenta voz onde ela é bloqueada
+  v6  2026-12-13  App instalável no celular (ícone na tela inicial, tela cheia, funciona com sinal fraco) e botão "Instalar"
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Orçamento falado</title>
+<meta name="claude:search" content="Aplicativo de orçamento por voz para celular: a pessoa aperta um microfone grande, fala o nome do cliente e cada serviço com o valor, ouve tudo lido em voz alta para conferir e gera um PDF de orçamento para enviar ao cliente. Botões enormes com ícones e cores, feito para quem não lê. Parecido com um gerador de orçamentos ou nota de serviço.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#0f1318);--ink:light-dark(#14181f,#eef1f5);--soft:light-dark(#5b6270,#a3abb8);--card:light-dark(#ffffff,#1a2028);--line:light-dark(#e2ddd2,#2a323d);--blue:#1d4ed8;--red:#e11d48;--green:#15a34a;--gray:light-dark(#e7e3da,#262e38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#vtag{font-size:12px;opacity:.85;font-weight:800;background:rgb(255 255 255/.16);color:#fff;border-radius:8px;padding:6px 8px;min-height:32px}
+#diag{width:100%;font:12.5px/1.45 ui-monospace,Consolas,monospace;background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}
+#diagB{display:flex;gap:8px;width:100%}
+#diagB button{flex:1;background:var(--gray);border-radius:10px;padding:10px;font-weight:800;font-size:15px}
+header{background:var(--blue);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px}
+header h1{font-size:20px;font-weight:900;margin:0;flex:1;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{width:48px;height:48px;border-radius:14px;background:rgb(255 255 255/.16);display:grid;place-items:center;color:#fff}
+.ib svg{width:26px;height:26px}
+</style>
+<header>
+  <h1 id="empresa">Orçamento falado</h1>
+  <button id="vtag" aria-label="Diagnóstico">v6</button>
+  <button class="ib" id="bHist" aria-label="Orçamentos feitos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
+  <button class="ib" id="bCfg" aria-label="Configurar empresa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15.2H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<style>
+main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 16px 8px;gap:16px;max-width:620px;width:100%;margin:0 auto}
+#prompt{font-size:clamp(24px,6.5vw,34px);font-weight:900;line-height:1.12;text-align:center;margin:4px 0 0;display:flex;align-items:center;gap:10px;justify-content:center}
+#ouvir{width:52px;height:52px;flex:none;border-radius:50%;background:var(--gray);display:grid;place-items:center}
+#ouvir svg{width:28px;height:28px}
+#fala{min-height:56px;font-size:21px;text-align:center;color:var(--soft);font-weight:700;max-width:100%;overflow-wrap:anywhere}
+#fala.ok{color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 16px;font-size:23px}
+#fala b{color:var(--green);display:block;font-size:30px;font-weight:900}
+.big{width:min(62vw,250px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 12px 30px -10px rgb(0 0 0/.45);transition:transform .15s}
+.big:active{transform:scale(.95)}
+.big svg{width:46%;height:46%}
+.mic{background:var(--red)}
+.mic.on{animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(225 29 72/.6)}100%{box-shadow:0 0 0 38px rgb(225 29 72/0)}}
+.row{display:flex;gap:16px;justify-content:center;width:100%;flex-wrap:wrap}
+.act{flex:1 1 130px;max-width:220px;min-height:128px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;font-weight:900;font-size:19px;box-shadow:0 8px 20px -10px rgb(0 0 0/.5)}
+.act svg{width:58px;height:58px}
+.g{background:var(--green)}.r{background:var(--red)}.b{background:var(--blue)}
+.hide{display:none!important}
+#teclado{background:none;color:var(--soft);text-decoration:underline;font-size:15px;padding:8px}
+#digitar{display:flex;gap:8px;width:100%}
+#digitar input{flex:1;font:inherit;font-size:17px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+#digitar button{background:var(--blue);color:#fff;border-radius:12px;padding:0 18px;font-weight:800}
+</style>
+<main>
+  <h2 id="prompt"><span id="ptxt">Novo orçamento</span><button id="ouvir" aria-label="Ouvir de novo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></h2>
+  <div id="fala"></div>
+
+<style>
+#micbox{width:100%;background:light-dark(#fff7e0,#2a2410);border:2px solid #f59e0b;border-radius:20px;padding:14px;display:grid;gap:10px;justify-items:center;text-align:center}
+#micbox p{margin:0;font-weight:700;font-size:16px}
+#micbox ol{margin:0;padding-left:22px;text-align:left;font-size:15px;font-weight:600}
+#bAtivar{display:flex;align-items:center;gap:10px;background:var(--red);color:#fff;border-radius:18px;padding:14px 22px;font-weight:900;font-size:19px;min-height:60px}
+#bAtivar svg{width:30px;height:30px}
+</style>
+  <div id="micbox" class="hide">
+    <p id="micmsg">Para o app ouvir você, ative o microfone.</p>
+    <button id="bAtivar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>Ativar microfone</button>
+    <ol id="micpassos" class="hide">
+      <li>Toque no <b>cadeado</b> (ou nos três pontinhos) ao lado do endereço, lá em cima no Chrome.</li>
+      <li>Toque em <b>Permissões</b> → <b>Microfone</b> → <b>Permitir</b>.</li>
+      <li>Se o Android perguntar, permita o microfone para o <b>Chrome</b> também (Configurações → Apps → Chrome → Permissões).</li>
+      <li>Volte aqui e toque em <b>Ativar microfone</b> de novo.</li>
+    </ol>
+  </div>
+  <button class="big b" id="bNovo" aria-label="Começar novo orçamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg></button>
+
+  <button class="big mic hide" id="bMic" aria-label="Apertar para falar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></button>
+
+  <div class="row hide" id="rConf">
+    <button class="act r" id="bNao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>Errado</button>
+    <button class="act g" id="bSim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>Certo</button>
+  </div>
+
+  <div class="row hide" id="rMenu">
+    <button class="act r" id="bMais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="6" y="2.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M3 10a6 6 0 0 0 12 0M9 16.5v4M19 7v8M15 11h8"/></svg>Mais um</button>
+    <button class="act b" id="bFim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8.5 15l2.5 2.5 4.5-5"/></svg>Terminar</button>
+  </div>
+
+  <div class="row hide" id="rPronto">
+    <button class="act g" id="bEnviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>Enviar</button>
+    <button class="act b" id="bNovo2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg>Novo</button>
+  </div>
+
+  <button id="bInst" class="hide" style="background:var(--card);border:2px solid var(--blue);color:var(--blue);border-radius:16px;padding:12px 20px;font-weight:900;font-size:17px;min-height:52px">Instalar no celular</button>
+  <button id="teclado" class="hide">Usar o teclado</button>
+  <div id="diagW" class="hide" style="width:100%;display:grid;gap:8px"><div id="diagB"><button id="dCopy">Copiar diagnóstico</button><button id="dX">Fechar</button></div><div id="diag"></div></div>
+  <form id="digitar" class="hide"><input id="txt" autocomplete="off" placeholder="Ex.: pintura da sala 1200 reais"><button>OK</button></form>
+</main>
+
+<style>
+#lista{width:100%;max-width:620px;margin:0 auto;padding:0 16px 24px}
+#lista .card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px}
+#cli{font-weight:900;font-size:19px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+#cli svg{width:22px;height:22px;flex:none}
+.it{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.it span{flex:1;font-weight:700}
+.it em{font-style:normal;font-weight:900;white-space:nowrap}
+.it button{width:44px;height:44px;border-radius:12px;background:var(--gray);display:grid;place-items:center;flex:none}
+.it button svg{width:22px;height:22px}
+#tot{display:flex;justify-content:space-between;align-items:baseline;border-top:3px solid var(--ink);padding-top:8px;margin-top:4px;font-weight:900;font-size:24px}
+#tot small{font-size:15px;color:var(--soft)}
+</style>
+<section id="lista" class="hide"><div class="card">
+  <p id="cli"></p>
+  <div id="itens"></div>
+  <div id="tot"><small>Total</small><span id="totv">R$ 0,00</span></div>
+</div></section>
+
+<style>
+.ov{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5;padding:0 0 30px}
+.ov header{position:sticky;top:0}
+.ov .in{max-width:620px;margin:0 auto;padding:16px;display:grid;gap:14px}
+.ov label{display:grid;gap:4px;font-weight:800;font-size:15px}
+.ov input,.ov textarea{font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.ov textarea{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#logoPrev{display:flex;align-items:center;gap:12px}
+#logoPrev img{max-height:64px;max-width:160px;border-radius:8px;background:#fff;padding:4px}
+.save{background:var(--blue);color:#fff;border-radius:14px;padding:14px;font-weight:900;font-size:18px}
+.note{font-size:14px;color:var(--soft);margin:0}
+.hrow{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px}
+.hrow div{flex:1}.hrow b{display:block;font-size:18px}.hrow small{color:var(--soft)}
+.hrow button{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:none}
+.hrow button svg{width:26px;height:26px}
+</style>
+<section class="ov hide" id="cfg">
+  <header><h1>Dados da empresa</h1><button class="ib" id="cfgX" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <form class="in" id="cfgF">
+    <p class="note" id="ver"></p>
+    <p class="note">Preencha uma vez. Esses dados saem no topo de todo PDF e ficam guardados só neste celular.</p>
+    <label>Nome da empresa<input name="nome" placeholder="Ex.: Silva Reformas"></label>
+    <div class="two"><label>CNPJ ou CPF<input name="doc" inputmode="numeric"></label><label>Telefone / WhatsApp<input name="tel" inputmode="tel"></label></div>
+    <label>Endereço<input name="end"></label>
+    <label>E-mail<input name="email" type="email"></label>
+    <div id="logoPrev"><label style="flex:1">Logo (opcional)<input type="file" id="logoIn" accept="image/*"></label><img id="logoImg" alt="" class="hide"></div>
+    <div class="two"><label>Validade (dias)<input name="val" type="number" min="1" value="15"></label><label>Nome de quem assina<input name="resp"></label></div>
+    <label>Forma de pagamento<input name="pag" placeholder="Ex.: 50% na entrada e 50% na entrega"></label>
+    <label>Observação no rodapé<textarea name="obs" placeholder="Ex.: Material por conta do cliente."></textarea></label>
+    <button class="save">Guardar</button>
+  </form>
+</section>
+
+<section class="ov hide" id="hist">
+  <header><h1>Orçamentos feitos</h1><button class="ib" id="histX" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="in" id="histL"></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const VERSAO='v6';
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cfg=store.get('orc.cfg',{val:15});
+let q=null, st='inicio', pend=null;
+let dict=null, tts=null, dl=null;
+
+/* ---------- números por extenso ---------- */
+const UN=['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','catorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+const DZ=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+const CT=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+function w3(n){if(n===100)return'cem';const p=[],c=Math.floor(n/100),r=n%100;if(c)p.push(CT[c]);if(r<20){if(r)p.push(UN[r])}else{p.push(DZ[Math.floor(r/10)]);if(r%10)p.push(UN[r%10])}return p.join(' e ')}
+function words(n){if(!n)return'zero';const mi=Math.floor(n/1e6),th=Math.floor(n%1e6/1000),u=n%1000,p=[];
+ if(mi)p.push(mi===1?'um milhão':w3(mi)+' milhões');if(th)p.push(th===1?'mil':w3(th)+' mil');
+ let s=p.join(' ');if(u)s+=(s?((u<100||u%100===0)?' e ':' '):'')+w3(u);return s}
+function ext(v){const r=Math.floor(v+1e-9),c=Math.round((v-r)*100);let s='';
+ if(r)s=words(r)+(r===1?' real':(r%1e6===0?' de reais':' reais'));
+ if(c)s+=(s?' e ':'')+words(c)+(c===1?' centavo':' centavos');return s||'zero reais'}
+
+/* ---------- entender a fala ---------- */
+const NW={zero:0,um:1,uma:1,dois:2,duas:2,'três':3,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezasseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,'cinqüenta':50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,duzentas:200,trezentos:300,trezentas:300,quatrocentos:400,quatrocentas:400,quinhentos:500,quinhentas:500,seiscentos:600,seiscentas:600,setecentos:700,setecentas:700,oitocentos:800,oitocentas:800,novecentos:900,novecentas:900};
+const isD=t=>/^\d+(\.\d+)?$/.test(t);
+const isN=t=>isD(t)||t in NW||t==='mil'||/^milh(ão|ao|ões|oes)$/.test(t);
+function toks(raw){
+ let t=' '+raw.toLowerCase().replace(/r\$\s*/g,' rs ')+' ';
+ t=t.replace(/(\d{1,3}(?:\.\d{3})+)(?:,(\d{1,2}))?/g,(m,a,b)=>a.replace(/\./g,'')+(b?'.'+b.padEnd(2,'0'):''));
+ t=t.replace(/(\d+),(\d{1,2})(?!\d)/g,'$1.$2').replace(/([,;:!?])/g,' $1 ').replace(/\.(\s)/g,' . $1');
+ const a=t.split(/\s+/).filter(Boolean),o=[];
+ for(let i=0;i<a.length;){
+  if(!isN(a[i])){o.push(a[i++]);continue}
+  let j=i;const run=[];
+  while(j<a.length&&(isN(a[j])||(a[j]==='e'&&run.length&&j+1<a.length&&isN(a[j+1])&&(!isD(a[j+1])||/^(mil|milh)/.test(run[run.length-1]))))){run.push(a[j]);j++}
+  if(run.length===1&&(run[0]==='um'||run[0]==='uma')){o.push(run[0]);i=j;continue}
+  let tot=0,cur=0;
+  for(const r of run){if(r==='e')continue;if(isD(r))cur+=parseFloat(r);else if(r==='mil'){tot+=(cur||1)*1000;cur=0}else if(/^milh/.test(r)){tot+=(cur||1)*1e6;cur=0}else cur+=NW[r]}
+  o.push(String(tot+cur));i=j}
+ return o}
+const MOE=['reais','real','conto','contos','pila','pilas','pau','paus'];
+const STOP=new Set(['por','a','de','no','na','valor','custa','fica','sai','é','e',',','.','o','da','do','em','total','preço','preco','vale','com',':','-']);
+function parseItem(raw){
+ const t=toks(raw);let pi=-1;const used=new Set();
+ for(let i=0;i<t.length;i++){
+  if(MOE.includes(t[i])&&i>0&&isD(t[i-1])){pi=i-1;used.add(i);used.add(i-1)}
+  if(t[i]==='rs'&&isD(t[i+1]||'')){pi=i+1;used.add(i);used.add(i+1)}
+ }
+ if(pi<0){for(let i=t.length-1;i>=0;i--)if(isD(t[i])){pi=i;used.add(i);break}}
+ if(pi<0)return null;
+ let preco=parseFloat(t[pi]);
+ for(let i=pi+1;i<t.length;i++){if(t[i]==='centavos'||t[i]==='centavo'){const k=i-1;if(isD(t[k])&&k>pi){preco+=parseFloat(t[k])/100;used.add(k);used.add(i);if(t[k-1]==='e')used.add(k-1)}break}}
+ const txt=t.join(' ');
+ const porUn=/\b(cada|unidade|o metro|por metro|a hora|por hora|o dia|por dia|a peça|por peça|o ponto|por ponto)\b/.test(txt);
+ let qtd=1;
+ if(porUn){for(let i=0;i<pi;i++)if(isD(t[i])&&!used.has(i)){qtd=parseFloat(t[i]);break}}
+ let d=t.filter((x,i)=>!used.has(i)&&x!=='rs');
+ while(d.length&&STOP.has(d[d.length-1]))d.pop();
+ while(d.length&&[',','.','e',':','-'].includes(d[0]))d.shift();
+ let desc=d.join(' ').replace(/\s+([,.;:!?])/g,'$1').replace(/\s+(cada|por unidade|a unidade|unidade|o metro|por metro|a hora|por hora|o dia|por dia|a peça|por peça|o ponto|por ponto)$/,'').replace(/[,.:\-\s]+$/,'').trim();
+ {let w=desc.split(' ');while(w.length>1&&STOP.has(w[w.length-1]))w.pop();desc=w.join(' ').replace(/[,.:\-\s]+$/,'')}
+ if(!desc)desc='Serviço';
+ desc=desc[0].toUpperCase()+desc.slice(1);
+ return{desc,qtd,unit:Math.round(preco*100)/100}}
+function parseNome(raw){let s=raw.trim().replace(/[.!?]+$/,'').replace(/^(o |a )?(nome (do|da) )?(cliente|cliente é|é|para|pra|pro|para o|para a)\s+/i,'').replace(/^(o|a|é)\s+/i,'');
+ return s.split(/\s+/).map(w=>/^(da|de|do|das|dos|e)$/i.test(w)?w.toLowerCase():w[0].toUpperCase()+w.slice(1)).join(' ')}
+
+/* ---------- voz: falar ---------- */
+let vozPT=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();vozPT=v.find(x=>/pt[-_]BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang))||null}catch{}}
+if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+let ultimaFala='';
+function say(text){ultimaFala=text;
+ if(tts){tts.speak(text,{language:'pt-BR'}).catch(()=>{});return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';if(vozPT)u.voice=vozPT;u.rate=.95;speechSynthesis.speak(u)}catch{}}
+function cala(){try{tts?tts.stop():speechSynthesis.cancel()}catch{}}
+
+/* ---------- diagnóstico ---------- */
+const LOG=[];let dictSt='aguardando';
+function log(m){const d=new Date();LOG.push(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+' '+m);if(LOG.length>80)LOG.shift();if(!$('diagW').classList.contains('hide'))mostraDiag()}
+function mostraDiag(){const ua=navigator.userAgent;
+ const inf=['Versão: '+VERSAO,'Dentro do Claude (iframe): '+(noFrame?'sim':'não'),'Endereço seguro (https): '+(window.isSecureContext?'sim':'não'),'Voz do Claude (dictation): '+dictSt,'Voz do Chrome (SpeechRecognition): '+(SR?'existe':'não existe'),'Leitura em voz (Claude tts): '+(tts?'sim':'não'),'Navegador: '+ua,'---'];
+ $('diag').textContent=inf.concat(LOG).join('\n');$('diagW').classList.remove('hide')}
+/* ---------- voz: ouvir ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let ouvindo=false,rec=null,buf='',par='',silT=0,viu=false,erro='';
+const ERR={'no-speech':'o microfone não captou voz','audio-capture':'nenhum microfone encontrado','network':'sem internet (o Chrome precisa de internet para entender a fala)','not-allowed':'o microfone foi bloqueado','service-not-allowed':'o microfone foi bloqueado','not_granted':'o microfone foi bloqueado','dismissed':'a permissão do microfone foi fechada','aborted':'a escuta foi interrompida','hidden':'a tela saiu de foco'};
+function micOn(v){ouvindo=v;$('bMic').classList.toggle('on',v);if(v){$('fala').className='';$('fala').textContent='Ouvindo… pode falar. Aperte de novo quando terminar.'}}
+function fimFala(txt){micOn(false);clearTimeout(silT);txt=(txt||'').trim();log('fim da escuta: "'+txt+'" erro='+(erro||'-'));if(!txt)mostraDiag();
+ if(!txt){const m=erro?('Não ouvi nada: '+(ERR[erro]||erro)+'.'):'Não ouvi nada.';$('fala').textContent=m+' Aperte e fale de novo, ou use o teclado.';$('teclado').classList.remove('hide');say('Não ouvi nada. Aperte o microfone e fale de novo.');return}
+ recebe(txt)}
+function silencio(){clearTimeout(silT);silT=setTimeout(()=>{if(!ouvindo)return;if(rec)rec.stop();else if(dict)dict.stop().catch(()=>{})},2500)}
+function ouvir(){
+ cala();
+ if(ouvindo){clearTimeout(silT);if(rec)rec.stop();else if(dict)dict.stop().catch(()=>{});return}
+ buf='';par='';viu=false;erro='';
+ log('apertou microfone. dictation='+dictSt+' SR='+(SR?'sim':'não')+' iframe='+noFrame);
+ if(dict){
+  log('usando voz do Claude: start()');
+  dict.start().then(()=>log('start() ok')).catch(e=>{erro=(e&&(e.code||e.message))||'erro';log('start() recusou: '+erro);if(ouvindo)fimFala('');if(erro==='not_granted'){micAviso('bloqueado');mostraTeclado()}});
+  micOn(true);return}
+ if(noFrame&&dictSt==='aguardando'){$('fala').className='';$('fala').textContent='Preparando o microfone… espere 2 segundos e aperte de novo.';log('dictation ainda carregando');return}
+ if(noFrame){log('sem dictation dentro do Claude: voz indisponível aqui');micAviso('claude');mostraTeclado();mostraDiag();$('fala').textContent='Aqui a voz não está disponível. Use o teclado ou abra pelo Chrome (veja o aviso).';return}
+ if(SR){log('usando voz do Chrome');
+  rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+  rec.onresult=e=>{let f='',p='';for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)f+=r[0].transcript+' ';else p+=r[0].transcript+' '}buf=f.trim();par=p.trim();$('fala').textContent=(buf+' '+par).trim();silencio()};
+  rec.onstart=()=>log('SR: começou');rec.onaudiostart=()=>log('SR: áudio ligado');rec.onspeechstart=()=>log('SR: detectou fala');
+  rec.onerror=e=>{erro=e.error;log('SR erro: '+e.error);if(e.error==='not-allowed'||e.error==='service-not-allowed'){micAviso(noFrame?'claude':'bloqueado');mostraTeclado()}};
+  rec.onend=()=>{log('SR: terminou');rec=null;if(ouvindo)fimFala(buf||par)};
+  try{rec.start();micOn(true);silT=setTimeout(()=>{if(ouvindo&&!buf&&!par&&rec)rec.stop()},8000)}catch(e){erro=e.message;fimFala('')}
+  return}
+ mostraTeclado();$('fala').textContent='Este navegador não reconhece voz. Use o Google Chrome, ou o teclado.'}
+function ligaDict(d){dict=d;
+ d.onPartial(({text})=>{par=text||'';$('fala').textContent=(buf+' '+par).trim();silencio()});
+ d.onFinal(({text})=>{log('dictation final: '+text);buf=(buf+' '+(text||'')).trim();par='';$('fala').textContent=buf;silencio()});
+ d.onState(({state,reason})=>{log('dictation estado: '+state+(reason?' ('+reason+')':''));
+  if(state==='listening'){viu=true;return}
+  if(state==='idle'&&ouvindo&&(viu||reason)){if(reason&&!/stopped/.test(reason))erro=erro||reason;setTimeout(()=>{if(ouvindo)fimFala(buf||par)},150)}})}
+function mostraTeclado(){$('digitar').classList.remove('hide');$('teclado').classList.add('hide');$('txt').focus()}
+
+/* ---------- permissão do microfone ---------- */
+const noFrame=(()=>{try{return window.top!==window.self}catch{return true}})();
+let micOk=false;
+function micAviso(tipo){const box=$('micbox'),msg=$('micmsg'),pas=$('micpassos'),bt=$('bAtivar');
+ box.classList.toggle('hide',tipo==='ok');if(tipo==='ok'){micOk=true;return}
+ pas.classList.toggle('hide',tipo!=='bloqueado');bt.classList.remove('hide');
+ if(tipo==='pedir')msg.textContent='Para o app ouvir você, ative o microfone.';
+ if(tipo==='bloqueado')msg.textContent='O microfone está bloqueado neste celular. Faça assim:';
+ if(tipo==='semhttps'){msg.textContent='O microfone só funciona abrindo o app pelo endereço que começa com https:// no Chrome (não pelo arquivo baixado).';bt.classList.add('hide')}
+ if(tipo==='semvoz'){msg.textContent='Este navegador não reconhece voz. Abra no Google Chrome. Enquanto isso, dá para usar o teclado.';bt.classList.add('hide')}
+ if(tipo==='claude'){msg.textContent='Aqui dentro do Claude a voz só funciona no Chrome do computador ou no app Claude para computador. No celular, abra o endereço do app (GitHub Pages) no Google Chrome.';bt.classList.add('hide')}
+ if(tipo==='nenhum')msg.textContent='Nenhum microfone encontrado neste aparelho.'}
+async function ativarMic(){
+ log('Ativar microfone: getUserMedia');
+ if(!window.isSecureContext){micAviso('semhttps');return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micAviso('semvoz');return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());micAviso('ok');say('Microfone ativado. Agora aperte o botão azul para começar.')}
+ catch(e){log('getUserMedia erro: '+(e&&e.name)+' '+(e&&e.message));if(e&&e.name==='NotFoundError')micAviso('nenhum');else if(noFrame&&!dict)micAviso('claude');else{micAviso('bloqueado');say('O microfone está bloqueado. Toque no cadeado lá em cima, em permissões, e permita o microfone.')}}}
+$('bAtivar').onclick=ativarMic;
+function checaMic(){
+ log('checando microfone');
+ if(noFrame&&!dict){micAviso(dictSt==='aguardando'?'pedir':'claude');if(dictSt==='aguardando')$('bAtivar').classList.add('hide'),$('micmsg').textContent='Preparando o microfone…';return}
+ if(dict){micAviso('ok');return}
+ if(!window.isSecureContext){micAviso('semhttps');return}
+ if(!SR){micAviso(noFrame?'claude':'semvoz');return}
+ if(navigator.permissions&&navigator.permissions.query){
+  navigator.permissions.query({name:'microphone'}).then(p=>{const up=()=>micAviso(p.state==='granted'?'ok':p.state==='denied'?'bloqueado':'pedir');up();p.onchange=up}).catch(()=>micAviso('pedir'))}
+ else micAviso('pedir')}
+/* ---------- fluxo ---------- */
+const TXT={
+ inicio:['Novo orçamento','Aperte o botão azul para fazer um orçamento novo.'],
+ cliente:['Fale o nome do cliente','Aperte o microfone vermelho e fale o nome do cliente.'],
+ item:['Fale o serviço e o valor','Aperte o microfone e fale o serviço e o valor. Por exemplo: pintura da sala, mil e duzentos reais.']};
+function tela(s,falar){st=s;
+ const vis={bNovo:s==='inicio',bMic:s==='cliente'||s==='item',rConf:s==='confCli'||s==='confItem',rMenu:s==='menu',rPronto:s==='pronto',teclado:s==='cliente'||s==='item'};
+ for(const k in vis)$(k).classList.toggle('hide',!vis[k]);
+ if(s!=='inicio')$('bInst').classList.add('hide');else if(instEv)$('bInst').classList.remove('hide');
+ if(!(s==='cliente'||s==='item'))$('digitar').classList.add('hide');
+ if(TXT[s]){$('ptxt').textContent=TXT[s][0];$('fala').className='';$('fala').textContent=s==='item'?'Ex.: “troca de torneira, 150 reais” ou “3 portas, 200 reais cada”':'';if(falar!==false)say(TXT[s][1])}
+ $('lista').classList.toggle('hide',!q||s==='inicio');desenha()}
+function mostra(html,falado,titulo){$('ptxt').textContent=titulo;$('fala').className='ok';$('fala').innerHTML=html;say(falado)}
+function recebe(txt){
+ $('digitar').classList.add('hide');$('txt').value='';
+ if(st==='cliente'){pend=parseNome(txt);tela('confCli',false);mostra(esc(pend),'Cliente: '+pend+'. Está certo? Verde é certo, vermelho é errado.','Está certo?');return}
+ if(st==='item'){const it=parseItem(txt);
+  if(!it||!it.unit){$('fala').className='';$('fala').textContent='Não entendi o valor: “'+txt+'”';say('Não entendi o valor. Aperte o microfone e fale de novo o serviço e o valor.');return}
+  pend=it;tela('confItem',false);
+  const t=it.qtd*it.unit;
+  mostra(esc(it.desc)+(it.qtd>1?'<br>'+it.qtd+' × '+brl(it.unit):'')+'<b>'+brl(t)+'</b>',
+   it.desc+'. '+(it.qtd>1?it.qtd+' vezes '+ext(it.unit)+', dá '+ext(t):ext(t))+'. Está certo?','Está certo?')}}
+function total(){return q?q.itens.reduce((s,i)=>s+i.qtd*i.unit,0):0}
+function desenha(){if(!q)return;
+ $('cli').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'+esc(q.cliente||'Cliente');
+ $('itens').innerHTML=q.itens.map((i,n)=>'<div class="it"><span>'+esc(i.desc)+(i.qtd>1?' ('+i.qtd+' × '+brl(i.unit)+')':'')+'</span><em>'+brl(i.qtd*i.unit)+'</em>'+(st==='pronto'?'':'<button data-n="'+n+'" aria-label="Apagar item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>')+'</div>').join('');
+ $('totv').textContent=brl(total())}
+function menu(){tela('menu',false);$('ptxt').textContent='Mais algum serviço?';$('fala').className='';$('fala').textContent='';
+ say('Total até agora: '+ext(total())+'. Para mais um serviço, aperte o vermelho. Para terminar, aperte o azul.')}
+
+$('bNovo').onclick=()=>{q={cliente:'',itens:[]};tela('cliente')};
+$('bMic').onclick=ouvir;
+$('teclado').onclick=mostraTeclado;
+$('digitar').onsubmit=e=>{e.preventDefault();const v=$('txt').value.trim();if(v)recebe(v)};
+$('ouvir').onclick=()=>say(ultimaFala||TXT.inicio[1]);
+$('bSim').onclick=()=>{
+ if(st==='confCli'){q.cliente=pend;tela('item');return}
+ if(st==='confItem'){q.itens.push(pend);menu()}};
+$('bNao').onclick=()=>{if(st==='confCli')tela('cliente');else tela('item')};
+$('bMais').onclick=()=>tela('item');
+$('itens').onclick=e=>{const b=e.target.closest('button[data-n]');if(!b)return;const it=q.itens.splice(+b.dataset.n,1)[0];desenha();say('Apaguei: '+it.desc+'. Total agora: '+ext(total())+'.');if(!q.itens.length&&st==='menu')tela('item',false)};
+$('bFim').onclick=()=>{
+ if(!q.itens.length){tela('item');return}
+ q.num=(store.get('orc.num',0)+1);store.set('orc.num',q.num);q.data=Date.now();
+ const h=store.get('orc.hist',[]);h.unshift(q);store.set('orc.hist',h.slice(0,60));
+ tela('pronto',false);$('ptxt').textContent='Orçamento pronto';$('fala').className='ok';
+ $('fala').innerHTML=esc(q.cliente)+'<b>'+brl(total())+'</b>';
+ say('Orçamento pronto para '+q.cliente+'. '+q.itens.length+(q.itens.length>1?' serviços':' serviço')+'. Total: '+ext(total())+'. Aperte o botão verde para enviar.')};
+$('bEnviar').onclick=()=>enviar(q);
+$('bNovo2').onclick=()=>{q=null;tela('inicio')};
+
+/* ---------- PDF ---------- */
+const nomeArq=o=>'Orcamento-'+String(o.num).padStart(4,'0')+'-'+(o.cliente||'cliente').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.pdf';
+const dataBR=ms=>{const d=new Date(ms);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+function gerarPDF(o){
+ const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'mm',format:'a4'});const W=210,M=15;
+ const tot=o.itens.reduce((s,i)=>s+i.qtd*i.unit,0);
+ d.setFillColor(29,78,216);d.rect(0,0,W,40,'F');
+ let x=M;
+ if(cfg.logo){try{const h=26,w=Math.min(50,h*(cfg.logoR||1));d.setFillColor(255,255,255);d.roundedRect(M-1,6,w+2,h+2,2,2,'F');d.addImage(cfg.logo,'JPEG',M,7,w,h);x=M+w+6}catch{}}
+ d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(16);
+ d.text(cfg.nome||'Minha empresa',x,15,{maxWidth:118-x});
+ d.setFont('helvetica','normal');d.setFontSize(8.5);
+ const info=[cfg.doc&&('CNPJ/CPF: '+cfg.doc),cfg.tel&&('Tel.: '+cfg.tel),cfg.end,cfg.email].filter(Boolean);
+ info.forEach((l,i)=>d.text(String(l),x,21+i*4.2,{maxWidth:125-x}));
+ d.setFont('helvetica','bold');d.setFontSize(18);d.text('ORÇAMENTO',W-M,15,{align:'right'});
+ d.setFont('helvetica','normal');d.setFontSize(10);
+ d.text('Nº '+String(o.num).padStart(4,'0'),W-M,22,{align:'right'});d.text(dataBR(o.data),W-M,27.5,{align:'right'});
+ d.setTextColor(20,24,31);
+ let y=52;d.setFontSize(10);d.setFont('helvetica','bold');d.text('Cliente:',M,y);d.setFont('helvetica','normal');d.setFontSize(12);d.text(o.cliente||'-',M+17,y);
+ const dias=+cfg.val||15;d.setFontSize(9.5);d.setTextColor(90,98,112);
+ d.text('Validade: '+dias+' dias (até '+dataBR(o.data+dias*864e5)+')',W-M,y,{align:'right'});
+ y+=10;d.setTextColor(20,24,31);
+ const C=[M+2,122,150,W-M-2];
+ d.setFillColor(231,227,218);d.rect(M,y-5,W-2*M,8,'F');d.setFont('helvetica','bold');d.setFontSize(9.5);
+ d.text('Descrição do serviço',C[0],y);d.text('Qtd',C[1],y,{align:'center'});d.text('Valor unit.',C[2]+10,y,{align:'right'});d.text('Total',C[3],y,{align:'right'});
+ y+=8;d.setFont('helvetica','normal');d.setFontSize(10.5);
+ o.itens.forEach((it,n)=>{
+  const L=d.splitTextToSize(it.desc,100),h=Math.max(1,L.length)*5+3;
+  if(y+h>262){d.addPage();y=20}
+  if(n%2){d.setFillColor(246,244,239);d.rect(M,y-5,W-2*M,h,'F')}
+  d.text(L,C[0],y);d.text(String(it.qtd),C[1],y,{align:'center'});d.text(brl(it.unit),C[2]+10,y,{align:'right'});d.text(brl(it.qtd*it.unit),C[3],y,{align:'right'});
+  y+=h});
+ if(y>240){d.addPage();y=20}
+ d.setDrawColor(20,24,31);d.setLineWidth(.6);d.line(M,y-2,W-M,y-2);y+=6;
+ d.setFont('helvetica','bold');d.setFontSize(14);d.text('TOTAL',C[2]-22,y);d.setTextColor(29,78,216);d.text(brl(tot),C[3],y,{align:'right'});
+ y+=6;d.setTextColor(90,98,112);d.setFont('helvetica','italic');d.setFontSize(9);d.text('('+ext(tot)+')',C[3],y,{align:'right',maxWidth:120});
+ y+=12;d.setTextColor(20,24,31);
+ const bloco=(t,v)=>{if(!v)return;d.setFont('helvetica','bold');d.setFontSize(10);d.text(t,M,y);d.setFont('helvetica','normal');const L=d.splitTextToSize(String(v),W-2*M);d.text(L,M,y+5);y+=8+L.length*4.6};
+ bloco('Forma de pagamento',cfg.pag);bloco('Observações',cfg.obs);
+ y=Math.max(y+14,250);if(y>275){d.addPage();y=40}
+ d.setLineWidth(.3);d.line(W/2-40,y,W/2+40,y);d.setFontSize(9.5);d.setFont('helvetica','normal');
+ d.text(cfg.resp||cfg.nome||'Responsável',W/2,y+5,{align:'center'});
+ return d.output('blob')}
+function salvarArq(blob,nome){try{const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return true}catch{return false}}
+async function enviar(o){
+ if(!window.jspdf){say('Espere um pouco, ainda carregando.');return}
+ const blob=gerarPDF(o),nome=nomeArq(o);
+ if(dl){try{await dl.save({filename:nome,data:blob});say('PDF salvo.')}catch{say('Não consegui salvar o PDF.')}return}
+ const salvo=salvarArq(blob,nome);
+ const f=new File([blob],nome,{type:'application/pdf'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){
+  const p=navigator.share({files:[f],title:'Orçamento',text:'Orçamento para '+o.cliente});
+  say((salvo?'PDF salvo no celular. ':'')+'Agora escolha o WhatsApp e depois o cliente.');
+  try{await p}catch(e){}
+  return}
+ say(salvo?'PDF salvo no celular, na pasta de downloads.':'Não consegui salvar o PDF.')}
+/* ---------- histórico ---------- */
+function abreHist(){const h=store.get('orc.hist',[]);
+ $('histL').innerHTML=h.length?h.map((o,n)=>'<div class="hrow"><div><b>'+esc(o.cliente||'Cliente')+'</b><small>Nº '+String(o.num).padStart(4,'0')+' · '+dataBR(o.data)+' · '+brl(o.itens.reduce((s,i)=>s+i.qtd*i.unit,0))+'</small></div><button class="b" data-o="'+n+'" data-a="ouvir" aria-label="Ouvir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button><button class="g" data-o="'+n+'" data-a="env" aria-label="Enviar de novo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>').join(''):'<p class="note">Nenhum orçamento ainda.</p>';
+ $('hist').classList.remove('hide');say(h.length?'Aqui estão os orçamentos feitos. O botão azul lê, o verde envia de novo.':'Nenhum orçamento ainda.')}
+$('bHist').onclick=abreHist;$('histX').onclick=()=>$('hist').classList.add('hide');
+$('histL').onclick=e=>{const b=e.target.closest('button[data-o]');if(!b)return;const o=store.get('orc.hist',[])[+b.dataset.o];if(!o)return;
+ if(b.dataset.a==='env')enviar(o);
+ else say('Orçamento para '+o.cliente+'. '+o.itens.map(i=>i.desc+', '+ext(i.qtd*i.unit)).join('. ')+'. Total: '+ext(o.itens.reduce((s,i)=>s+i.qtd*i.unit,0))+'.')};
+
+/* ---------- configuração ---------- */
+const F=$('cfgF');
+function abreCfg(){for(const k of['nome','doc','tel','end','email','val','resp','pag','obs'])F.elements[k].value=cfg[k]??'';
+ $('logoImg').classList.toggle('hide',!cfg.logo);if(cfg.logo)$('logoImg').src=cfg.logo;$('cfg').classList.remove('hide')}
+$('bCfg').onclick=abreCfg;$('cfgX').onclick=()=>$('cfg').classList.add('hide');
+$('logoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+ img.onload=()=>{const s=Math.min(1,400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+  cfg.logo=c.toDataURL('image/jpeg',.9);cfg.logoR=c.width/c.height;$('logoImg').src=cfg.logo;$('logoImg').classList.remove('hide')};
+ img.src=URL.createObjectURL(f)};
+F.onsubmit=e=>{e.preventDefault();for(const k of['nome','doc','tel','end','email','val','resp','pag','obs'])cfg[k]=F.elements[k].value.trim();
+ store.set('orc.cfg',cfg);$('empresa').textContent=cfg.nome||'Orçamento falado';$('cfg').classList.add('hide')};
+$('empresa').textContent=cfg.nome||'Orçamento falado';
+
+/* ---------- recursos do Claude (só quando aberto como artefato) ---------- */
+if(window.claude&&window.claude.use){
+ window.claude.use('dictation').then(d=>{dictSt=d?'disponível':'NÃO disponível neste navegador/app';log('dictation: '+dictSt);if(d){ligaDict(d);micAviso('ok')}else micAviso('claude')}).catch(e=>{dictSt='erro: '+e;log('dictation erro '+e);micAviso('claude')});
+ window.claude.use('tts').then(t=>{if(t)tts=t}).catch(()=>{});
+ window.claude.use('downloads').then(x=>{if(x)dl=x}).catch(()=>{});
+}
+$('ver').textContent='Orçamento falado — versão '+VERSAO;
+if(!(window.claude&&window.claude.use))dictSt='não (fora do Claude)';
+setTimeout(checaMic,noFrame?300:0);
+let instEv=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(st==='inicio')$('bInst').classList.remove('hide');log('pode instalar')});
+$('bInst').onclick=async()=>{if(!instEv)return;instEv.prompt();try{const r=await instEv.userChoice;log('instalar: '+r.outcome)}catch{}instEv=null;$('bInst').classList.add('hide')};
+window.addEventListener('appinstalled',()=>{$('bInst').classList.add('hide');say('App instalado. Agora ele está na tela inicial do celular.')});
+if(!noFrame&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(()=>log('modo app pronto')).catch(e=>log('sw erro '+e));
+$('vtag').onclick=()=>$('diagW').classList.contains('hide')?mostraDiag():$('diagW').classList.add('hide');
+$('dX').onclick=()=>$('diagW').classList.add('hide');
+$('dCopy').onclick=()=>{const t=$('diag').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('dCopy').textContent='Copiado!').catch(()=>{const r=document.createRange();r.selectNodeContents($('diag'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);$('dCopy').textContent='Selecionado: copie'})};
+tela('inicio',false);
+$('fala').textContent='Aperte o botão azul para começar.';
+}
+</script>
+</body>
+</html>
