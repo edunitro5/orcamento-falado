@@ -8,6 +8,7 @@
   v5  2026-12-13  Diagnóstico do microfone (toque no v5), espera o microfone do Claude carregar, não tenta voz onde ela é bloqueada
   v6  2026-12-13  App instalável no celular (ícone na tela inicial, tela cheia, funciona com sinal fraco) e botão "Instalar"
   v7  2026-12-13  Identidade da Calhas Arruda: logo no app, no PDF e no ícone; cores amarelo/vermelho/preto; exemplos de calhas
+  v8  2026-12-13  PDF: letras maiores, linhas mais altas, quadro de serviços ocupa a folha, total em destaque; tira "o valor de" do começo da descrição
 -->
 <html lang="pt-BR">
 <head>
@@ -50,7 +51,7 @@ header h1{font-size:20px;font-weight:900;margin:0;flex:1;line-height:1.1;overflo
 <header>
   <img id="hlogo" alt="">
   <h1 id="empresa">Calhas Arruda</h1>
-  <button id="vtag" aria-label="Diagnóstico">v7</button>
+  <button id="vtag" aria-label="Diagnóstico">v8</button>
   <button class="ib" id="bHist" aria-label="Orçamentos feitos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
   <button class="ib" id="bCfg" aria-label="Configurar empresa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15.2H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -186,7 +187,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
-const VERSAO='v7';
+const VERSAO='v8';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -246,6 +247,7 @@ function parseItem(raw){
  let d=t.filter((x,i)=>!used.has(i)&&x!=='rs');
  while(d.length&&STOP.has(d[d.length-1]))d.pop();
  while(d.length&&[',','.','e',':','-'].includes(d[0]))d.shift();
+ {const lead=['o','a','valor','de','da','do','orçamento','orcamento','serviço','servico','preço','preco','é','total'];let k=0;while(k<d.length-1&&lead.includes(d[k]))k++;if(k&&!(d.length-k<1))d=d.slice(k)}
  let desc=d.join(' ').replace(/\s+([,.;:!?])/g,'$1').replace(/\s+(cada|por unidade|a unidade|unidade|o metro|por metro|a hora|por hora|o dia|por dia|a peça|por peça|o ponto|por ponto)$/,'').replace(/[,.:\-\s]+$/,'').trim();
  {let w=desc.split(' ');while(w.length>1&&STOP.has(w[w.length-1]))w.pop();desc=w.join(' ').replace(/[,.:\-\s]+$/,'')}
  if(!desc)desc='Serviço';
@@ -405,30 +407,45 @@ function gerarPDF(o){
  d.setFont('helvetica','normal');d.setFontSize(10);
  d.text('Nº '+String(o.num).padStart(4,'0'),W-M,22,{align:'right'});d.text(dataBR(o.data),W-M,27.5,{align:'right'});
  d.setTextColor(20,24,31);
- let y=52;d.setFontSize(10);d.setFont('helvetica','bold');d.text('Cliente:',M,y);d.setFont('helvetica','normal');d.setFontSize(12);d.text(o.cliente||'-',M+17,y);
- const dias=+cfg.val||15;d.setFontSize(9.5);d.setTextColor(90,98,112);
- d.text('Validade: '+dias+' dias (até '+dataBR(o.data+dias*864e5)+')',W-M,y,{align:'right'});
- y+=10;d.setTextColor(20,24,31);
- const C=[M+2,122,150,W-M-2];
- d.setFillColor(250,240,150);d.rect(M,y-5,W-2*M,8,'F');d.setFont('helvetica','bold');d.setFontSize(9.5);
- d.text('Descrição do serviço',C[0],y);d.text('Qtd',C[1],y,{align:'center'});d.text('Valor unit.',C[2]+10,y,{align:'right'});d.text('Total',C[3],y,{align:'right'});
- y+=8;d.setFont('helvetica','normal');d.setFontSize(10.5);
+ const dias=+cfg.val||15;
+ // cliente
+ let y=50;d.setDrawColor(210,205,190);d.setLineWidth(.3);d.roundedRect(M,y,W-2*M,20,2,2,'S');
+ d.setFont('helvetica','bold');d.setFontSize(9);d.setTextColor(110,110,110);d.text('CLIENTE',M+4,y+6);
+ d.text('VALIDADE',W-M-4,y+6,{align:'right'});
+ d.setTextColor(20,24,31);d.setFontSize(17);d.text(o.cliente||'-',M+4,y+15,{maxWidth:120});
+ d.setFont('helvetica','normal');d.setFontSize(11);d.text(dias+' dias (até '+dataBR(o.data+dias*864e5)+')',W-M-4,y+15,{align:'right'});
+ // tabela
+ y+=28;const X0=M,X1=W-M,B1=112,B2=128,B3=160,CQ=(B1+B2)/2,CU=B3-3,CT=X1-3,DW=B1-X0-6;
+ d.setFillColor(245,228,59);d.rect(X0,y,X1-X0,11,'F');
+ d.setFont('helvetica','bold');d.setFontSize(11);
+ d.text('Descrição do serviço',X0+3,y+7.3);d.text('Qtd',CQ,y+7.3,{align:'center'});d.text('Valor unit.',CU,y+7.3,{align:'right'});d.text('Total',CT,y+7.3,{align:'right'});
+ y+=11;const top=y;const fim=top+80;
+ d.setFont('helvetica','normal');
  o.itens.forEach((it,n)=>{
-  const L=d.splitTextToSize(it.desc,100),h=Math.max(1,L.length)*5+3;
-  if(y+h>262){d.addPage();y=20}
-  if(n%2){d.setFillColor(246,244,239);d.rect(M,y-5,W-2*M,h,'F')}
-  d.text(L,C[0],y);d.text(String(it.qtd),C[1],y,{align:'center'});d.text(brl(it.unit),C[2]+10,y,{align:'right'});d.text(brl(it.qtd*it.unit),C[3],y,{align:'right'});
-  y+=h});
- if(y>240){d.addPage();y=20}
- d.setDrawColor(20,24,31);d.setLineWidth(.6);d.line(M,y-2,W-M,y-2);y+=6;
- d.setFont('helvetica','bold');d.setFontSize(14);d.text('TOTAL',C[2]-22,y);d.setTextColor(208,57,43);d.text(brl(tot),C[3],y,{align:'right'});
- y+=6;d.setTextColor(90,98,112);d.setFont('helvetica','italic');d.setFontSize(9);d.text('('+ext(tot)+')',C[3],y,{align:'right',maxWidth:120});
- y+=12;d.setTextColor(20,24,31);
- const bloco=(t,v)=>{if(!v)return;d.setFont('helvetica','bold');d.setFontSize(10);d.text(t,M,y);d.setFont('helvetica','normal');const L=d.splitTextToSize(String(v),W-2*M);d.text(L,M,y+5);y+=8+L.length*4.6};
+  d.setFontSize(13);const L=d.splitTextToSize(it.desc,DW),h=Math.max(14,L.length*6+8);
+  if(y+h>255){d.addPage();y=20}
+  if(n%2){d.setFillColor(250,248,240);d.rect(X0,y,X1-X0,h,'F')}
+  const ty=y+8.5;d.text(L,X0+3,ty);
+  d.setFontSize(12.5);d.text(String(it.qtd),CQ,ty,{align:'center'});d.text(brl(it.unit),CU,ty,{align:'right'});
+  d.setFont('helvetica','bold');d.text(brl(it.qtd*it.unit),CT,ty,{align:'right'});d.setFont('helvetica','normal');
+  y+=h;d.setDrawColor(225,220,205);d.setLineWidth(.2);d.line(X0,y,X1,y)});
+ if(y<fim&&d.getNumberOfPages()===1){y=fim}
+ d.setDrawColor(210,205,190);d.setLineWidth(.3);
+ if(d.getNumberOfPages()===1){d.rect(X0,top-11,X1-X0,y-top+11,'S');[B1,B2,B3].forEach(cx=>d.line(cx,top-11,cx,y))}
+ if(y>222){d.addPage();y=20}
+ // total
+ y+=6;d.setFillColor(20,20,20);d.roundedRect(X1-95,y,95,20,2,2,'F');
+ d.setTextColor(245,228,59);d.setFont('helvetica','bold');d.setFontSize(14);d.text('TOTAL',X1-90,y+12.5);
+ d.setTextColor(255,255,255);d.setFontSize(22);d.text(brl(tot),X1-5,y+13.5,{align:'right'});
+ d.setTextColor(90,98,112);d.setFont('helvetica','italic');d.setFontSize(10.5);
+ const E=d.splitTextToSize('('+ext(tot)+')',X1-X0-100);d.text(E,X0,y+8);
+ y+=30;d.setTextColor(20,24,31);
+ const bloco=(t,v)=>{if(!v)return;d.setFont('helvetica','bold');d.setFontSize(11.5);d.text(t,M,y);d.setFont('helvetica','normal');d.setFontSize(11.5);const L=d.splitTextToSize(String(v),W-2*M);d.text(L,M,y+6);y+=10+L.length*5.4};
  bloco('Forma de pagamento',cfg.pag);bloco('Observações',cfg.obs);
- y=Math.max(y+14,250);if(y>275){d.addPage();y=40}
- d.setLineWidth(.3);d.line(W/2-40,y,W/2+40,y);d.setFontSize(9.5);d.setFont('helvetica','normal');
- d.text(cfg.resp||cfg.nome||NOME_PADRAO,W/2,y+5,{align:'center'});
+ y=Math.max(y+16,262);if(y>280){d.addPage();y=40}
+ d.setDrawColor(20,24,31);d.setLineWidth(.3);d.line(W/2-45,y,W/2+45,y);d.setFontSize(11);d.setFont('helvetica','normal');
+ d.text(cfg.resp||cfg.nome||NOME_PADRAO,W/2,y+6,{align:'center'});
+ d.setFillColor(245,228,59);d.rect(0,293,W,4,'F');
  return d.output('blob')}
 function salvarArq(blob,nome){try{const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return true}catch{return false}}
 async function enviar(o){
