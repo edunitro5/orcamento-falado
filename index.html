@@ -7,6 +7,7 @@
   v4  2026-12-13  Botão "Ativar microfone" (pede a permissão), instruções para desbloquear e avisos de onde o app foi aberto
   v5  2026-12-13  Diagnóstico do microfone (toque no v5), espera o microfone do Claude carregar, não tenta voz onde ela é bloqueada
   v6  2026-12-13  App instalável no celular (ícone na tela inicial, tela cheia, funciona com sinal fraco) e botão "Instalar"
+  v7  2026-12-13  Identidade da Calhas Arruda: logo no app, no PDF e no ícone; cores amarelo/vermelho/preto; exemplos de calhas
 -->
 <html lang="pt-BR">
 <head>
@@ -14,16 +15,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#f5e43b">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Orçamento falado</title>
-<meta name="claude:search" content="Aplicativo de orçamento por voz para celular: a pessoa aperta um microfone grande, fala o nome do cliente e cada serviço com o valor, ouve tudo lido em voz alta para conferir e gera um PDF de orçamento para enviar ao cliente. Botões enormes com ícones e cores, feito para quem não lê. Parecido com um gerador de orçamentos ou nota de serviço.">
+<title>Calhas Arruda — Orçamento falado</title>
+<meta name="claude:search" content="Aplicativo de orçamento por voz para celular: a pessoa aperta um microfone grande, fala o nome do cliente e cada serviço com o valor, ouve tudo lido em voz alta para conferir e gera um PDF de orçamento para enviar ao cliente. Botões enormes com ícones e cores, feito para quem não lê. Parecido com um gerador de orçamentos ou nota de serviço, aqui com a marca de uma empresa de calhas em amarelo, vermelho e preto.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#0f1318);--ink:light-dark(#14181f,#eef1f5);--soft:light-dark(#5b6270,#a3abb8);--card:light-dark(#ffffff,#1a2028);--line:light-dark(#e2ddd2,#2a323d);--blue:#1d4ed8;--red:#e11d48;--green:#15a34a;--gray:light-dark(#e7e3da,#262e38)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#0f1318);--ink:light-dark(#14181f,#eef1f5);--soft:light-dark(#5b6270,#a3abb8);--card:light-dark(#ffffff,#1a2028);--line:light-dark(#e2ddd2,#2a323d);--blue:#f5e43b;--onb:#141414;--red:#d0392b;--green:#15a34a;--gray:light-dark(#e7e3da,#262e38)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
@@ -36,18 +37,20 @@ svg{display:block}
 <body>
 
 <style>
-#vtag{font-size:12px;opacity:.85;font-weight:800;background:rgb(255 255 255/.16);color:#fff;border-radius:8px;padding:6px 8px;min-height:32px}
+#vtag{font-size:12px;opacity:.85;font-weight:800;background:rgb(0 0 0/.1);color:var(--onb);border-radius:8px;padding:6px 8px;min-height:32px}
 #diag{width:100%;font:12.5px/1.45 ui-monospace,Consolas,monospace;background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}
 #diagB{display:flex;gap:8px;width:100%}
 #diagB button{flex:1;background:var(--gray);border-radius:10px;padding:10px;font-weight:800;font-size:15px}
-header{background:var(--blue);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px}
+header{background:var(--blue);color:var(--onb);border-bottom:3px solid #141414;display:flex;align-items:center;gap:10px;padding:10px 14px}
 header h1{font-size:20px;font-weight:900;margin:0;flex:1;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ib{width:48px;height:48px;border-radius:14px;background:rgb(255 255 255/.16);display:grid;place-items:center;color:#fff}
+.ib{width:48px;height:48px;border-radius:14px;background:rgb(0 0 0/.1);display:grid;place-items:center;color:var(--onb)}
+#hlogo{width:46px;height:46px;flex:none}
 .ib svg{width:26px;height:26px}
 </style>
 <header>
-  <h1 id="empresa">Orçamento falado</h1>
-  <button id="vtag" aria-label="Diagnóstico">v6</button>
+  <img id="hlogo" alt="">
+  <h1 id="empresa">Calhas Arruda</h1>
+  <button id="vtag" aria-label="Diagnóstico">v7</button>
   <button class="ib" id="bHist" aria-label="Orçamentos feitos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
   <button class="ib" id="bCfg" aria-label="Configurar empresa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15.2H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -69,12 +72,12 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
 .row{display:flex;gap:16px;justify-content:center;width:100%;flex-wrap:wrap}
 .act{flex:1 1 130px;max-width:220px;min-height:128px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;font-weight:900;font-size:19px;box-shadow:0 8px 20px -10px rgb(0 0 0/.5)}
 .act svg{width:58px;height:58px}
-.g{background:var(--green)}.r{background:var(--red)}.b{background:var(--blue)}
+.g{background:var(--green)}.r{background:var(--red)}.b{background:var(--blue);color:var(--onb)!important;border:3px solid #141414}
 .hide{display:none!important}
 #teclado{background:none;color:var(--soft);text-decoration:underline;font-size:15px;padding:8px}
 #digitar{display:flex;gap:8px;width:100%}
 #digitar input{flex:1;font:inherit;font-size:17px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
-#digitar button{background:var(--blue);color:#fff;border-radius:12px;padding:0 18px;font-weight:800}
+#digitar button{background:var(--blue);color:var(--onb);border-radius:12px;padding:0 18px;font-weight:800}
 </style>
 <main>
   <h2 id="prompt"><span id="ptxt">Novo orçamento</span><button id="ouvir" aria-label="Ouvir de novo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></h2>
@@ -116,10 +119,10 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
     <button class="act b" id="bNovo2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg>Novo</button>
   </div>
 
-  <button id="bInst" class="hide" style="background:var(--card);border:2px solid var(--blue);color:var(--blue);border-radius:16px;padding:12px 20px;font-weight:900;font-size:17px;min-height:52px">Instalar no celular</button>
+  <button id="bInst" class="hide" style="background:var(--card);border:2px solid var(--ink);color:var(--ink);border-radius:16px;padding:12px 20px;font-weight:900;font-size:17px;min-height:52px">Instalar no celular</button>
   <button id="teclado" class="hide">Usar o teclado</button>
   <div id="diagW" class="hide" style="width:100%;display:grid;gap:8px"><div id="diagB"><button id="dCopy">Copiar diagnóstico</button><button id="dX">Fechar</button></div><div id="diag"></div></div>
-  <form id="digitar" class="hide"><input id="txt" autocomplete="off" placeholder="Ex.: pintura da sala 1200 reais"><button>OK</button></form>
+  <form id="digitar" class="hide"><input id="txt" autocomplete="off" placeholder="Ex.: 10 metros de calha 80 reais o metro"><button>OK</button></form>
 </main>
 
 <style>
@@ -151,7 +154,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 #logoPrev{display:flex;align-items:center;gap:12px}
 #logoPrev img{max-height:64px;max-width:160px;border-radius:8px;background:#fff;padding:4px}
-.save{background:var(--blue);color:#fff;border-radius:14px;padding:14px;font-weight:900;font-size:18px}
+.save{background:var(--blue);color:var(--onb);border:2px solid #141414;border-radius:14px;padding:14px;font-weight:900;font-size:18px}
 .note{font-size:14px;color:var(--soft);margin:0}
 .hrow{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px}
 .hrow div{flex:1}.hrow b{display:block;font-size:18px}.hrow small{color:var(--soft)}
@@ -163,7 +166,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
   <form class="in" id="cfgF">
     <p class="note" id="ver"></p>
     <p class="note">Preencha uma vez. Esses dados saem no topo de todo PDF e ficam guardados só neste celular.</p>
-    <label>Nome da empresa<input name="nome" placeholder="Ex.: Silva Reformas"></label>
+    <label>Nome da empresa<input name="nome" placeholder="Ex.: Calhas Arruda"></label>
     <div class="two"><label>CNPJ ou CPF<input name="doc" inputmode="numeric"></label><label>Telefone / WhatsApp<input name="tel" inputmode="tel"></label></div>
     <label>Endereço<input name="end"></label>
     <label>E-mail<input name="email" type="email"></label>
@@ -183,11 +186,13 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
-const VERSAO='v6';
+const VERSAO='v7';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADICAMAAACahl6sAAAAkFBMVEX78VQAAAA0MjDSTzbaR0PnpFNcVierpUzSPDb5+GhRMyqVjzX//hDXjDncPUP08GGQaC30712nTUSpp12ppU1tayOkn027uz2MOjc6N0H///z4+ZhxcGdvaEPlslz/vz/Cu1X8+oJ6eDmVPkKCfUT/AACvr57/f3/CvVehej+EekH/fwAAAP82SDY/QBk8QUCNKGTFAAAAMHRSTlP+AP7///7//f8O//8B//9f/5//EJoUYwT//wENCv8RBKj/Sf9JAQcCcR4dAgEO//8xrlqBAAATF0lEQVR42t2dh4LjthGGR0Jhlyhp++6dz3HsxHHK+79dgJkBCDYRLNqVzZTbFVcSP075BwOQhN2WW3m5PL/xz4+Xy9PT04PfzC+Xy4f7w+fLpdz0q2G7j7o8Z/jvhwF4+AEj2+n0TwOEf5g9bwizEcjj8zvBPD0kELOdjhnSZN5IdwDySO5kIGDWxjBvWXYPIOXvluLx6Qcs2k5HZFnvYytB/pEhBazajt/Nh7xnXwfy68Ua4+kEqze0y1tWfglIac/j7z9go+1kLbICZSnIo/3epwS23I6PBuXjU0HKbH1kDKJcFltlEcizwXiAm2wn47DP5eeAXG6HgSjWKp8A8mEy1RPcdDv+hr57WxDjVU8Kbr0d54cKzPaqBD5jy+b6F8w0xwN80nZ6n2cUmGWOv8EnbsdZRoG7NIcX+2xzkMe3HXz+djQF2LYgl5vn3LXuFQeS3VQCJ9zrfTuQ58+N8q5RokoWiAqPJ4CvJIkZC0NMeDzAl26nmECB++cgcVwL8rh7hDvYphUFpsL8UcGfggQm/OoD7mSbIrkK8n33d7ib7XidBK761R1xTJHAn4ZjggTuPV/FxgmMx/ndcVwlGQP5uEeOayQw2khM7hEE3sf6K8Mg5fOdcgCMjeRhJGE93CmHqSBngDx/bd0+lYTLWJDLvQlIjJzAUKA/wl1v2VDAw58qQFyYDAQ8DCj67TiSqhLVJiTTIJebNRoSrfMXYTapbhAm0FfCm0DUWu/zFylTKQ1KtRblvdePgNsHiLGE3pstP1sGYxB5SNc6WN+54LaO5SAsx4u0ENYi5r9qa+eCzsz5lo6lTFDs9wGHdBwGo1oJ85a9XQHJtnSsRO+DLXcUaA4l0jRdhdJ1LrjZGKTNsT/bODcUzHE4SGRaHvadir4Dsl3Nm7QwTKQrc9gHi1IZDinINiJdbpX2kg9oSeHT7TiMeihlDjwVloN9TNpXl1qlXT2GINl2E51tjrw2lkgZRakm6IV9xcTKMrNkoUkgdKzNDFJ0zEGJl1BAYHhgiFgMibqyBKVlkgbk8ePjRhy1dEqYpkYIBcYKZmFrDkI6iAUamZXlAMh2qbfu2uOAyYoSLyh0MGsgFQaLzWVrUrAH+Si3Sr26aw97mAen51Q0GjlMJfGw2psUMN8owcgENjeI7uSrWnCqNfnKAKQCI0KpWhlloV3mP1YiD7P9KzCJAym3MkiHY1/blGsd6WA4zMFK4YPbxgobhYyDsaTmmeStA7JVv6HLkUtUD3uMCoQzjkQSVXHYC8XyaPNBLRbVjt4iu5v41UuNbiSNVTAwXP0rWFLsHuTgioWlRc1PXOBE/TbxERw1FSb2d+NZLPK0RyrKwVSIKbSbUjNNwiBvW1RZqstxJo0gFKjJjSQdrRdCRb9QsAhOzSI6WHYti8AWZW/S58Bqykb6i8lGCqOezzpKi91jc5lgkpT2EO8hLoO5Ihg2y70DHKkfE4ZC6Kote9bRyyoMFbJHyu5HqhNRTp5CEGOdrctdV2DRUQHKHUUE5Vp2ORybsH+h1HNCPkjeM43yTs4FG+XeLofJu6kvQEgyjLPg0WG9SxkKU/JBUv0rRStYrOhYiZyKFQ532Mazii7HvmZv8RzW7VOUbiGC6pdSGY17beFCSl9jBhC8qQjfgk1mC3scueZhlA1gECnHhD33Nlooum21FeypyAFTl9ZYdORU74jWdwD+759bc9SsbCiE9tzKg5M74feIpjBp7bEZQLhEQansmlVoWALoWVuW7QbDVu4HycoN7REhnmnao7hBRNUW+1I4iuQIUxMOljHI2pzVK69eZNOKs7VhyseUSpYJ6RKVkH7oTu+w1T7uOXDphYRsmTGUzOi5BVk5xB3k4GGGd3z7q/GRymVdG/e4J+WBCrofqWLqxJMkkoIGd9Z1MZq3DMj7qpyl+3mXEyglXkVuZJW6EUJ0fCuEFtLkWKoaBe8Bt4fzmrPN2fQtkaTW/byF6XdTjrMbY6Ar4ICKUZrakKtG10VRykmna0O6hEAclKxr23/VqFm6r4lgPOuyIcf+RbqMyockqd9jzjJnIuZIBfm9UoKzMMKD4tQc7EEYy6F1YTa9T/r1FqyS9T5H7kRCphWlG1eNYG2YBm0gJ4QVxQqFBCgubKTfQ85o/cpgDBkEEzCskHU1wHGWinqjeEypYBQ0j3J652oq39JWDsWFBguI23MgjqSgs1cMiLuJkceNyl0/l6NYwdyh0mskHxQzPuj9H5MQ+ozsxya8HzmgIPXNhxIwLA6RJN+/9hOvpAoQO4qpH9qaCGHrkONLXxmT/VInke4dHPSCZZU52CB6AOQ7LFWRZD9Ql8iwF4LhzByu4iC9Y78XPFT0o0hKDsF7XKo+Ww5yrELrZEhJYGGIDHC8OJewearC2hD9nmXb6zM0IeyrX64arVWoDeHqSdzQHlBTftF6sAKGZeuZhjl8ZYLaXPnaUPo2ECdVimlqA4lmFDm0x8aHAUmgVmyQYrAxD7v/bDL8aDoNkgd3qZtHkDSv49sOwkWEaOwhqDZMffBjW5sMaXUw4QAZNogNElgS68kAR+0O6kAcrs7zxYarUlg+sERper8Vx0dqK0sST7bvCxYmijiKKyBPq8t2u2k896m3Bxd6GBLUUPRtB4dS8TiKhLASrgxze8hVX9CvOEBAn3UyXDcuANH7IceyIYHa5QYgzvO5ArRx7zgER3pFRSMWJr6wCSXygBzGBoUzSKJhDORhPQeuzXAdEbTHIZiIpmOmeQRXxQvuBGMnyDe6pKt+nRB2OMBwFCMDd9j9WM9BBS9FRAWtPq5vU9tJTy+ErqPI4yiKetmkgwO2KczUA3E4xzIGyWEUZCsOn3iF7yj4FoI4+FrYOZzwrTja49qpigPMDr3OmjgCg+ixzik8ro6Pb741Sq04Rb3RRpxtDjig3KFEykYIhRdCBvMDKftxZ7ZHwhy1TvZjopfBv9ZyNIP01K0xCVshh8BjuGFtlYUmfGR3j/ADQhpIoQFqmDSIAbmsKnebtonvjEpfAco0mIe2fpWyrCjZCDr5VbMndYmNCnfrWIkzCOTJOMjTeg5GIcWQXu+Ur0tMeW7xpGTprlI3QsdOKba9eE/tCvwzCXrjWGDKRj3e3IoH6XO82lPmXs5fXEdRutkCHke5Vggun+OQEC5YsEYWvJ6gwlPhGw0UEN6xNOh6A5AkH5DzJCTUdS3JM7AWqQTrnQuWgwim1hDF0FLQNymaFafPoYxB8iutbHhYXl55bSp0uMZBtpsk5Ph+isEtPuHhXyp95uYhpUVBDhp+FIFB9JVWdiTIQNne+lRGwahvZIJUrfJa5yfdDiT6lWrvobGi+UkbtyVTFIFB9slqkGLEq8LMzCgv5/Z4KWiFeI5gAMKWCnpbqaw1N7Aax7Lhcc0gkSDFJEbTU8nzXPm1GdxStEkrZQ7ZGkmhePqOIteauefwjmXyldoXa0HqCIx21J+52jqQPXjNmTvrTjxdbYhDMD8YdoWiPTeNQUyE7GEliI7DCFBYIHm1Q+oaisLVuGSOyounHyva97zkr65PUjefC5DrlSBdjii14ah3FaCgYW/lRq+HxpXSZh4BnQ7todqOZQ1S72EdiI42R/sNBkU0E4F2jYlCIcTS3Qe9CCQSwaw9uBBJGoPkcD3UI0D0TAyO+ldUFdXtNVLP4UDNnqZnakzFFc0vXghtSRKkrGKfrALRszFa/lX7qbVOk8QvDGiLZx1wNI5lI2TCIAbk6TrHq6uqpoKjk7DbUW8687QO4MBCSOu2HKEdviCKF3QIC0RjkGTCIBO1lg67JHNbX+bN//MovEiAlKUtkU4hhXgJOALHQoPsYTlIMGugl3Qjndb/8ot0R+uaC24SHusw18A654Hd6+YbdfFzMukPx/GBVVPu6mTd/El+lkHvN2iSpM1q5g5HEyBokPOUZ10ZIfoyURfrVwyhqvjQTmlZCksklzMtDggGHub71XSAjo7ZnT1yDbDB4icKFT9F6FY0mIYP1yV1m0MFsWZPajENsrs6GtTrF9a1UFRrGaYCWtTY8avQscAegZ4+m6avdRrPVnqbRf8uF//Ca35864jqSTdA94lRFdAxyCTI6dchEMVetd3FJHyJkot67plKt0ATOZp4DhyLDDJ9JKfBJrbCtkINsOXlVuFsqRuAYBsvFTiQajiK+QYZ68avj/GrodJUjaggZI9WQdI2yHSoI8j3gcyrb3FZfuEHw07QEaTDASFHHWmQsRmrAm6zeRRbNfK1GMTRHGvoWGyQOgok+9Sb6tQU9fpc89i9y5HUrSLH/F++h5irlAzLj88k8YOVs/er19B3Wm5kDVLEeBZNT48taMTlC1e2KliTq6pqiUB27RHWimwQvU+iVsiblQ/ZMMbkSlWRVsHPYn4Ce+lxtAIk3iB2nRP8e3h+mlf2XDs+syzM/yzngDRR3+1m1NA3SBEF8maXOZ2GOPDKYOMygfd0Fnh3QOwkYcsxe/YMP6Bwg4T/JiOOpWzJYmpwiLvFiF1Bdxx0rK5T8ZTYCMhBduzXW0StOu/nsiUZdSw9shRoeOWvBcmiQOzJlOGltSGIOuA8VLDX/rkKPc4oYMvCFCoBB/cVE7O6oWaBT/Yxoc5LAcuhIFFDYa7ah9qPEdFxrjaIrXS7JUQYFFgrclHG04Xf4loeGVpkMEhUOuxa8jpIkMdopVkAQpewt7N0WJnyekXu21Cxl0eFulsumw0ESd8ilVm40H55CES1P6CVzOzy5UP7Y4uOpCck+7YLVUBs7vULmMuhIMHGAASJyFgDuiDVuEXIpKFFqoHzEzav3Igu4X8SOz1ZxHrW6CJ/bPYLUVedpBMLAj0dqoVsZz2neY1jFXY097PvWMQOUbPmaoXjmLSrlgqI1hkNbzpDpmu/Iuxa+PYLvStBXIuGakWNUY7ulce0/ruXXfxjpEr5jGpYh7WibtSerFLEX/fGlyadvgiEg4SvQkiaTpqONsipdY3V8YtAsA5pFjfY+8Howk9bFjPuM8CX7z33TpXbKCaU+3XgD3wXx/1F88bOp7Q/KvFBoocbnRqic1ZzQeVpbF5d9+dJ1PDMCVe07gfdmQ12Gah5Y8IV1WCnf6ZnMUiv3kqCyw+6h00Nr/aUXPOKDn7oLDNIOiA1BUlRjExpJPMvcd117wpfdL5et9bS6B6IjgHpGhfLQp0UI3MzesFFx71aXg+C5N+0txL/Bb/i9HgQRDuJK9qLQbSv1gdnA5JZtxQBd6cEiACxs90jh30NJKEfaHlJEQ2il1yY383AfCzN110/7NerIIU3TfuT99Sx7m14/RFED6m6N6+4dHKGvaJpMxAdgNga6pvujA4HEk2y6OYV5iK+U/hZrx5krwKQn/UC16rbIE3UjAiejq6zBm4nYm59eOmelKLopdakG9oJTm29zgT5llwrQZI8VkSGbvDSEkUmSDog+7zr61HpNwShoew3dbWWMsP2ZPEtd8yNDb93jMszPgHIK53Oa8o+AZLsg+pWr74X6NBNkEz8HzsgMHj++yDf4kGKECSH7e4zG4Jk2QRIrpthQlsQo13LfcCM8cbsG4WZa0SPrezbALUE8RUT2aREXgNhidzX6wzy09jN9LLfwqQ1SzWKRSB6nUF+HQP5jYtgJ8SjddRcHVHdfXPG5Atub+hUUffK75UgSUeH2vUwbH7DSfOwpffhZYxxIK+TIEX3ErNtIr1/U1aqHXXbtfYrLZL8zMev/Q86KOxvcVNW1ncvc3oOCC8PThI/+krcJT+5M40rbMKiZZubrndBPqyY7DunVEWBqFYZY19pX+Hw6uVDz6oMYxxr4FbSxrkS97VNjRhTxnd6Df1LNUKvWwcScStp+wo0p3TfEuI+SA6hRgfXyhS9NfV2oqDKNwEZups/DN3//sF2nehQuANF/xbcqSr8noJ/KFRz72uzuT5WEmwQfp7ftZAjCiSjHHy/W/ZHGfdIgq/roG77SII7J5nxkAg7NDnBX+GxHfaxtvcKMhToVx5t83GvAZ+Vf8x72FD2dbNYmz5s6E5JFjz+6S5Jsl255BFpd5eEj1c4rj607s5IrnJcf4zgXZGseIzgXcVJtivXPGrzbkimOCYfflreB0nWasYtehytscmX110xjwWHiOdOf3UFuc0Dgu0U0Ncmr+PYA/dmP0S7fP5KEtOrLjd8rPlXBUpMeMx50Lz5sONf4UHz5uPevoLkuCsjOaJBvsK9TpMquAgE16Tep1vNBNm9lbv30yea47nc3QYEz1D2WTXJHHPMBrGS8hlBb7xqljnmg6DOv98Y5ZjFJ6vlIORfp5sGxy6bf1QLQLBFdisUi1GWu88BsZOmBuV4E6eKqhA3AzHL0G+AghjZwgNaCkJW2dDDTtlusTXWgdhWt/ne9+MGLCdrjHIFxjqQHXvCWhc7ZrsVPrUNiPEwVK5sqV3QFrvyp3LtcawGQc9GltkwBgIpymyDg9gCxFI8Z7tZMAyxy37KtjmCjUBoAV7GcXM8nkZ5Tqfj0f3huvC+FQjCfG/WS2YWyBC57WgBMl8cZN/LTb/6/9ZFASg1+rYHAAAAAElFTkSuQmCC';
+const NOME_PADRAO='Calhas Arruda';
 let cfg=store.get('orc.cfg',{val:15});
 let q=null, st='inicio', pend=null;
 let dict=null, tts=null, dl=null;
@@ -318,7 +323,7 @@ async function ativarMic(){
  log('Ativar microfone: getUserMedia');
  if(!window.isSecureContext){micAviso('semhttps');return}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micAviso('semvoz');return}
- try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());micAviso('ok');say('Microfone ativado. Agora aperte o botão azul para começar.')}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());micAviso('ok');say('Microfone ativado. Agora aperte o botão amarelo para começar.')}
  catch(e){log('getUserMedia erro: '+(e&&e.name)+' '+(e&&e.message));if(e&&e.name==='NotFoundError')micAviso('nenhum');else if(noFrame&&!dict)micAviso('claude');else{micAviso('bloqueado');say('O microfone está bloqueado. Toque no cadeado lá em cima, em permissões, e permita o microfone.')}}}
 $('bAtivar').onclick=ativarMic;
 function checaMic(){
@@ -332,15 +337,15 @@ function checaMic(){
  else micAviso('pedir')}
 /* ---------- fluxo ---------- */
 const TXT={
- inicio:['Novo orçamento','Aperte o botão azul para fazer um orçamento novo.'],
+ inicio:['Novo orçamento','Aperte o botão amarelo para fazer um orçamento novo.'],
  cliente:['Fale o nome do cliente','Aperte o microfone vermelho e fale o nome do cliente.'],
- item:['Fale o serviço e o valor','Aperte o microfone e fale o serviço e o valor. Por exemplo: pintura da sala, mil e duzentos reais.']};
+ item:['Fale o serviço e o valor','Aperte o microfone e fale o serviço e o valor. Por exemplo: dez metros de calha, oitenta reais o metro.']};
 function tela(s,falar){st=s;
  const vis={bNovo:s==='inicio',bMic:s==='cliente'||s==='item',rConf:s==='confCli'||s==='confItem',rMenu:s==='menu',rPronto:s==='pronto',teclado:s==='cliente'||s==='item'};
  for(const k in vis)$(k).classList.toggle('hide',!vis[k]);
  if(s!=='inicio')$('bInst').classList.add('hide');else if(instEv)$('bInst').classList.remove('hide');
  if(!(s==='cliente'||s==='item'))$('digitar').classList.add('hide');
- if(TXT[s]){$('ptxt').textContent=TXT[s][0];$('fala').className='';$('fala').textContent=s==='item'?'Ex.: “troca de torneira, 150 reais” ou “3 portas, 200 reais cada”':'';if(falar!==false)say(TXT[s][1])}
+ if(TXT[s]){$('ptxt').textContent=TXT[s][0];$('fala').className='';$('fala').textContent=s==='item'?'Ex.: “10 metros de calha, 80 reais o metro” ou “troca do rufo, 350 reais”':'';if(falar!==false)say(TXT[s][1])}
  $('lista').classList.toggle('hide',!q||s==='inicio');desenha()}
 function mostra(html,falado,titulo){$('ptxt').textContent=titulo;$('fala').className='ok';$('fala').innerHTML=html;say(falado)}
 function recebe(txt){
@@ -358,7 +363,7 @@ function desenha(){if(!q)return;
  $('itens').innerHTML=q.itens.map((i,n)=>'<div class="it"><span>'+esc(i.desc)+(i.qtd>1?' ('+i.qtd+' × '+brl(i.unit)+')':'')+'</span><em>'+brl(i.qtd*i.unit)+'</em>'+(st==='pronto'?'':'<button data-n="'+n+'" aria-label="Apagar item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>')+'</div>').join('');
  $('totv').textContent=brl(total())}
 function menu(){tela('menu',false);$('ptxt').textContent='Mais algum serviço?';$('fala').className='';$('fala').textContent='';
- say('Total até agora: '+ext(total())+'. Para mais um serviço, aperte o vermelho. Para terminar, aperte o azul.')}
+ say('Total até agora: '+ext(total())+'. Para mais um serviço, aperte o vermelho. Para terminar, aperte o amarelo.')}
 
 $('bNovo').onclick=()=>{q={cliente:'',itens:[]};tela('cliente')};
 $('bMic').onclick=ouvir;
@@ -387,15 +392,16 @@ const dataBR=ms=>{const d=new Date(ms);return String(d.getDate()).padStart(2,'0'
 function gerarPDF(o){
  const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'mm',format:'a4'});const W=210,M=15;
  const tot=o.itens.reduce((s,i)=>s+i.qtd*i.unit,0);
- d.setFillColor(29,78,216);d.rect(0,0,W,40,'F');
+ d.setFillColor(20,20,20);d.rect(0,0,W,40,'F');d.setFillColor(245,228,59);d.rect(0,40,W,1.6,'F');
  let x=M;
  if(cfg.logo){try{const h=26,w=Math.min(50,h*(cfg.logoR||1));d.setFillColor(255,255,255);d.roundedRect(M-1,6,w+2,h+2,2,2,'F');d.addImage(cfg.logo,'JPEG',M,7,w,h);x=M+w+6}catch{}}
+ else{try{d.addImage(LOGO,'PNG',M,4,32,32);x=M+38}catch{}}
  d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(16);
- d.text(cfg.nome||'Minha empresa',x,15,{maxWidth:118-x});
+ d.text(cfg.nome||NOME_PADRAO,x,15,{maxWidth:118-x});
  d.setFont('helvetica','normal');d.setFontSize(8.5);
  const info=[cfg.doc&&('CNPJ/CPF: '+cfg.doc),cfg.tel&&('Tel.: '+cfg.tel),cfg.end,cfg.email].filter(Boolean);
  info.forEach((l,i)=>d.text(String(l),x,21+i*4.2,{maxWidth:125-x}));
- d.setFont('helvetica','bold');d.setFontSize(18);d.text('ORÇAMENTO',W-M,15,{align:'right'});
+ d.setTextColor(245,228,59);d.setFont('helvetica','bold');d.setFontSize(18);d.text('ORÇAMENTO',W-M,15,{align:'right'});d.setTextColor(255,255,255);
  d.setFont('helvetica','normal');d.setFontSize(10);
  d.text('Nº '+String(o.num).padStart(4,'0'),W-M,22,{align:'right'});d.text(dataBR(o.data),W-M,27.5,{align:'right'});
  d.setTextColor(20,24,31);
@@ -404,7 +410,7 @@ function gerarPDF(o){
  d.text('Validade: '+dias+' dias (até '+dataBR(o.data+dias*864e5)+')',W-M,y,{align:'right'});
  y+=10;d.setTextColor(20,24,31);
  const C=[M+2,122,150,W-M-2];
- d.setFillColor(231,227,218);d.rect(M,y-5,W-2*M,8,'F');d.setFont('helvetica','bold');d.setFontSize(9.5);
+ d.setFillColor(250,240,150);d.rect(M,y-5,W-2*M,8,'F');d.setFont('helvetica','bold');d.setFontSize(9.5);
  d.text('Descrição do serviço',C[0],y);d.text('Qtd',C[1],y,{align:'center'});d.text('Valor unit.',C[2]+10,y,{align:'right'});d.text('Total',C[3],y,{align:'right'});
  y+=8;d.setFont('helvetica','normal');d.setFontSize(10.5);
  o.itens.forEach((it,n)=>{
@@ -415,14 +421,14 @@ function gerarPDF(o){
   y+=h});
  if(y>240){d.addPage();y=20}
  d.setDrawColor(20,24,31);d.setLineWidth(.6);d.line(M,y-2,W-M,y-2);y+=6;
- d.setFont('helvetica','bold');d.setFontSize(14);d.text('TOTAL',C[2]-22,y);d.setTextColor(29,78,216);d.text(brl(tot),C[3],y,{align:'right'});
+ d.setFont('helvetica','bold');d.setFontSize(14);d.text('TOTAL',C[2]-22,y);d.setTextColor(208,57,43);d.text(brl(tot),C[3],y,{align:'right'});
  y+=6;d.setTextColor(90,98,112);d.setFont('helvetica','italic');d.setFontSize(9);d.text('('+ext(tot)+')',C[3],y,{align:'right',maxWidth:120});
  y+=12;d.setTextColor(20,24,31);
  const bloco=(t,v)=>{if(!v)return;d.setFont('helvetica','bold');d.setFontSize(10);d.text(t,M,y);d.setFont('helvetica','normal');const L=d.splitTextToSize(String(v),W-2*M);d.text(L,M,y+5);y+=8+L.length*4.6};
  bloco('Forma de pagamento',cfg.pag);bloco('Observações',cfg.obs);
  y=Math.max(y+14,250);if(y>275){d.addPage();y=40}
  d.setLineWidth(.3);d.line(W/2-40,y,W/2+40,y);d.setFontSize(9.5);d.setFont('helvetica','normal');
- d.text(cfg.resp||cfg.nome||'Responsável',W/2,y+5,{align:'center'});
+ d.text(cfg.resp||cfg.nome||NOME_PADRAO,W/2,y+5,{align:'center'});
  return d.output('blob')}
 function salvarArq(blob,nome){try{const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return true}catch{return false}}
 async function enviar(o){
@@ -440,7 +446,7 @@ async function enviar(o){
 /* ---------- histórico ---------- */
 function abreHist(){const h=store.get('orc.hist',[]);
  $('histL').innerHTML=h.length?h.map((o,n)=>'<div class="hrow"><div><b>'+esc(o.cliente||'Cliente')+'</b><small>Nº '+String(o.num).padStart(4,'0')+' · '+dataBR(o.data)+' · '+brl(o.itens.reduce((s,i)=>s+i.qtd*i.unit,0))+'</small></div><button class="b" data-o="'+n+'" data-a="ouvir" aria-label="Ouvir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button><button class="g" data-o="'+n+'" data-a="env" aria-label="Enviar de novo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>').join(''):'<p class="note">Nenhum orçamento ainda.</p>';
- $('hist').classList.remove('hide');say(h.length?'Aqui estão os orçamentos feitos. O botão azul lê, o verde envia de novo.':'Nenhum orçamento ainda.')}
+ $('hist').classList.remove('hide');say(h.length?'Aqui estão os orçamentos feitos. O botão amarelo lê, o verde envia de novo.':'Nenhum orçamento ainda.')}
 $('bHist').onclick=abreHist;$('histX').onclick=()=>$('hist').classList.add('hide');
 $('histL').onclick=e=>{const b=e.target.closest('button[data-o]');if(!b)return;const o=store.get('orc.hist',[])[+b.dataset.o];if(!o)return;
  if(b.dataset.a==='env')enviar(o);
@@ -449,7 +455,7 @@ $('histL').onclick=e=>{const b=e.target.closest('button[data-o]');if(!b)return;c
 /* ---------- configuração ---------- */
 const F=$('cfgF');
 function abreCfg(){for(const k of['nome','doc','tel','end','email','val','resp','pag','obs'])F.elements[k].value=cfg[k]??'';
- $('logoImg').classList.toggle('hide',!cfg.logo);if(cfg.logo)$('logoImg').src=cfg.logo;$('cfg').classList.remove('hide')}
+ $('logoImg').classList.remove('hide');$('logoImg').src=cfg.logo||LOGO;if(!F.elements.nome.value)F.elements.nome.value=NOME_PADRAO;$('cfg').classList.remove('hide')}
 $('bCfg').onclick=abreCfg;$('cfgX').onclick=()=>$('cfg').classList.add('hide');
 $('logoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
  img.onload=()=>{const s=Math.min(1,400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
@@ -457,8 +463,9 @@ $('logoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Im
   cfg.logo=c.toDataURL('image/jpeg',.9);cfg.logoR=c.width/c.height;$('logoImg').src=cfg.logo;$('logoImg').classList.remove('hide')};
  img.src=URL.createObjectURL(f)};
 F.onsubmit=e=>{e.preventDefault();for(const k of['nome','doc','tel','end','email','val','resp','pag','obs'])cfg[k]=F.elements[k].value.trim();
- store.set('orc.cfg',cfg);$('empresa').textContent=cfg.nome||'Orçamento falado';$('cfg').classList.add('hide')};
-$('empresa').textContent=cfg.nome||'Orçamento falado';
+ store.set('orc.cfg',cfg);$('empresa').textContent=cfg.nome||NOME_PADRAO;$('hlogo').src=cfg.logo||LOGO;$('cfg').classList.add('hide')};
+$('empresa').textContent=cfg.nome||NOME_PADRAO;
+$('hlogo').src=cfg.logo||LOGO;
 
 /* ---------- recursos do Claude (só quando aberto como artefato) ---------- */
 if(window.claude&&window.claude.use){
@@ -478,7 +485,7 @@ $('vtag').onclick=()=>$('diagW').classList.contains('hide')?mostraDiag():$('diag
 $('dX').onclick=()=>$('diagW').classList.add('hide');
 $('dCopy').onclick=()=>{const t=$('diag').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('dCopy').textContent='Copiado!').catch(()=>{const r=document.createRange();r.selectNodeContents($('diag'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);$('dCopy').textContent='Selecionado: copie'})};
 tela('inicio',false);
-$('fala').textContent='Aperte o botão azul para começar.';
+$('fala').textContent='Aperte o botão amarelo para começar.';
 }
 </script>
 </body>
