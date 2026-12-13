@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <!--
   Orçamento falado — histórico de versões
-  v1  2026-12-13  Primeira versão: voz, leitura em voz alta, PDF, histórico, dados da empresa
-  v2  2026-12-13  Microfone: toque para começar/terminar, silêncio encerra, mostra o motivo do erro
-  v3  2026-12-13  Salva o PDF no celular antes de abrir o compartilhar/WhatsApp; número da versão no app
-  v4  2026-12-13  Botão "Ativar microfone" (pede a permissão), instruções para desbloquear e avisos de onde o app foi aberto
-  v5  2026-12-13  Diagnóstico do microfone (toque no v5), espera o microfone do Claude carregar, não tenta voz onde ela é bloqueada
-  v6  2026-12-13  App instalável no celular (ícone na tela inicial, tela cheia, funciona com sinal fraco) e botão "Instalar"
-  v7  2026-12-13  Identidade da Calhas Arruda: logo no app, no PDF e no ícone; cores amarelo/vermelho/preto; exemplos de calhas
-  v9  2026-12-13  Endereço da obra/instalação: falado depois do nome do cliente (pode pular), aparece na tela e no PDF
-  v8  2026-12-13  PDF: letras maiores, linhas mais altas, quadro de serviços ocupa a folha, total em destaque; tira "o valor de" do começo da descrição
+  1.1 2026-12-13  Primeira versão: voz, leitura em voz alta, PDF, histórico, dados da empresa
+  1.2 2026-12-13  Microfone: toque para começar/terminar, silêncio encerra, mostra o motivo do erro
+  1.3 2026-12-13  Salva o PDF no celular antes de abrir o compartilhar/WhatsApp; número da versão no app
+  1.4 2026-12-13  Botão "Ativar microfone" (pede a permissão), instruções para desbloquear e avisos de onde o app foi aberto
+  1.5 2026-12-13  Diagnóstico do microfone (toque no número da versão), espera o microfone do Claude carregar, não tenta voz onde ela é bloqueada
+  1.6 2026-12-13  App instalável no celular (ícone na tela inicial, tela cheia, funciona com sinal fraco) e botão "Instalar"
+  1.7 2026-12-13  Identidade da Calhas Arruda: logo no app, no PDF e no ícone; cores amarelo/vermelho/preto; exemplos de calhas
+  1.8 2026-12-13  PDF: letras maiores, linhas mais altas, quadro de serviços ocupa a folha, total em destaque; tira "o valor de" do começo da descrição
+  1.9 2026-12-13  Endereço da obra/instalação: falado depois do nome do cliente (pode pular), aparece na tela e no PDF
 -->
 <html lang="pt-BR">
 <head>
@@ -52,7 +52,7 @@ header h1{font-size:20px;font-weight:900;margin:0;flex:1;line-height:1.1;overflo
 <header>
   <img id="hlogo" alt="">
   <h1 id="empresa">Calhas Arruda</h1>
-  <button id="vtag" aria-label="Diagnóstico">v9</button>
+  <button id="vtag" aria-label="Diagnóstico">v1.9</button>
   <button class="ib" id="bHist" aria-label="Orçamentos feitos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
   <button class="ib" id="bCfg" aria-label="Configurar empresa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15.2H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -195,7 +195,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
-const VERSAO='v9';
+const VERSAO='1.9';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
