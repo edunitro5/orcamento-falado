@@ -14,6 +14,8 @@
   2.1 2026-12-13  PDF: faixa preta do topo e quadro do TOTAL menores
   2.2 2026-12-13  PDF: tamanhos da 2.0 de volta; topo e TOTAL em grafite (preto mais suave)
   2.3 2026-12-13  PDF: topo e TOTAL em micro xadrez cinza
+  2.4 2026-12-13  Forma de pagamento falada no fim do orçamento (ou botão cinza para usar a de sempre); vai para o PDF
+  2.5 2026-12-13  Botão Voltar em todas as telas do orçamento
 -->
 <html lang="pt-BR">
 <head>
@@ -56,7 +58,7 @@ header h1{font-size:20px;font-weight:900;margin:0;flex:1;line-height:1.1;overflo
 <header>
   <img id="hlogo" alt="">
   <h1 id="empresa">Calhas Arruda</h1>
-  <button id="vtag" aria-label="Diagnóstico">v2.3</button>
+  <button id="vtag" aria-label="Diagnóstico">v2.5</button>
   <button class="ib" id="bHist" aria-label="Orçamentos feitos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
   <button class="ib" id="bCfg" aria-label="Configurar empresa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15.2H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -64,6 +66,8 @@ header h1{font-size:20px;font-weight:900;margin:0;flex:1;line-height:1.1;overflo
 <style>
 main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 16px 8px;gap:16px;max-width:620px;width:100%;margin:0 auto}
 #prompt{font-size:clamp(24px,6.5vw,34px);font-weight:900;line-height:1.12;text-align:center;margin:4px 0 0;display:flex;align-items:center;gap:10px;justify-content:center}
+#bVoltar{align-self:flex-start;display:flex;align-items:center;gap:4px;background:var(--gray);color:var(--ink);border-radius:999px;padding:9px 18px 9px 10px;font-size:19px;font-weight:800;margin-bottom:-6px}
+#bVoltar svg{width:24px;height:24px}
 #ouvir{width:52px;height:52px;flex:none;border-radius:50%;background:var(--gray);display:grid;place-items:center}
 #ouvir svg{width:28px;height:28px}
 #fala{min-height:56px;font-size:21px;text-align:center;color:var(--soft);font-weight:700;max-width:100%;overflow-wrap:anywhere}
@@ -86,6 +90,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
 #digitar button{background:var(--blue);color:var(--onb);border-radius:12px;padding:0 18px;font-weight:800}
 </style>
 <main>
+  <button id="bVoltar" class="hide" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Voltar</button>
   <h2 id="prompt"><span id="ptxt">Novo orçamento</span><button id="ouvir" aria-label="Ouvir de novo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></h2>
   <div id="fala"></div>
 
@@ -199,7 +204,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
-const VERSAO='2.3';
+const VERSAO='2.5';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -265,6 +270,8 @@ function parseItem(raw){
  if(!desc)desc='Serviço';
  desc=desc[0].toUpperCase()+desc.slice(1);
  return{desc,qtd,unit:Math.round(preco*100)/100}}
+function parsePag(raw){let s=raw.trim().replace(/[.!?]+$/,'').replace(/^((a )?forma de pagamento|(o )?pagamento)( vai ser| será| sera| é| e)?[:,]?\s+/i,'');
+ s=s.replace(/(\d+)\s*(por cento|porcento)/gi,'$1%').replace(/\s+%/g,'%').replace(/\bpix\b/gi,'Pix');return s.charAt(0).toUpperCase()+s.slice(1)}
 function parseEnd(raw){let s=raw.trim().replace(/[.!?]+$/,'').replace(/^((o |a )?(endereço|endereco)( da obra| da instalação| do cliente)?( é| fica)?|fica( na| no| em)?|é( na| no)?)\s+/i,'');
  const P=/^(da|de|do|das|dos|e|em|na|no)$/i;return s.split(/\s+/).map((w,i)=>i&&P.test(w)?w.toLowerCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' ').replace(/\s+,/g,',')}
 function parseNome(raw){let s=raw.trim().replace(/[.!?]+$/,'').replace(/^(o |a )?(nome (do|da) )?(cliente|cliente é|é|para|pra|pro|para o|para a)\s+/i,'').replace(/^(o|a|é)\s+/i,'');
@@ -356,25 +363,43 @@ const TXT={
  inicio:['Novo orçamento','Aperte o botão amarelo para fazer um orçamento novo.'],
  cliente:['Fale o nome do cliente','Aperte o microfone vermelho e fale o nome do cliente.'],
  endereco:['Fale o endereço da obra','Aperte o microfone e fale o endereço da instalação. Se não precisar, aperte o botão cinza para pular.'],
+ pagamento:['Fale a forma de pagamento','Aperte o microfone e fale a forma de pagamento. Por exemplo: metade na entrada e metade na entrega. Para usar a forma de sempre, aperte o botão cinza.'],
  item:['Fale o serviço e o valor','Aperte o microfone e fale o serviço e o valor. Por exemplo: dez metros de calha, oitenta reais o metro.']};
 function tela(s,falar){st=s;
- const vis={bNovo:s==='inicio',bMic:s==='cliente'||s==='endereco'||s==='item',rPular:s==='endereco',rConf:s==='confCli'||s==='confEnd'||s==='confItem',rMenu:s==='menu',rPronto:s==='pronto',teclado:s==='cliente'||s==='endereco'||s==='item'};
+ const vis={bNovo:s==='inicio',bMic:s==='cliente'||s==='endereco'||s==='item'||s==='pagamento',rPular:s==='endereco'||s==='pagamento',rConf:s==='confCli'||s==='confEnd'||s==='confItem'||s==='confPag',rMenu:s==='menu',rPronto:s==='pronto',teclado:s==='cliente'||s==='endereco'||s==='item'||s==='pagamento'};
  for(const k in vis)$(k).classList.toggle('hide',!vis[k]);
+ $('bVoltar').classList.toggle('hide',s==='inicio');
  if(s!=='inicio')$('bInst').classList.add('hide');else if(instEv)$('bInst').classList.remove('hide');
- if(!(s==='cliente'||s==='endereco'||s==='item'))$('digitar').classList.add('hide');
- if(TXT[s]){$('ptxt').textContent=TXT[s][0];$('fala').className='';$('fala').textContent=s==='item'?'Ex.: “10 metros de calha, 80 reais o metro” ou “troca do rufo, 350 reais”':s==='endereco'?'Ex.: “Rua das Flores, 120, Vila Arens”':'';if(falar!==false)say(TXT[s][1])}
+ if(!(s==='cliente'||s==='endereco'||s==='item'||s==='pagamento'))$('digitar').classList.add('hide');
+ if(TXT[s]){$('ptxt').textContent=TXT[s][0];$('fala').className='';$('fala').innerHTML=s==='item'?'Ex.: “10 metros de calha, 80 reais o metro” ou “troca do rufo, 350 reais”':s==='endereco'?'Ex.: “Rua das Flores, 120, Vila Arens”':s==='pagamento'?'Ex.: “50% de entrada e 50% na entrega” ou “à vista no Pix”'+(cfg.pag?'<br>Cinza = usar: '+esc(cfg.pag):''):'';if(falar!==false)say(TXT[s][1])}
  $('lista').classList.toggle('hide',!q||s==='inicio');desenha()}
 function mostra(html,falado,titulo){$('ptxt').textContent=titulo;$('fala').className='ok';$('fala').innerHTML=html;say(falado)}
 function recebe(txt){
  $('digitar').classList.add('hide');$('txt').value='';
+ if(st==='pagamento'){pend=parsePag(txt);tela('confPag',false);mostra(esc(pend),'Forma de pagamento: '+pend+'. Está certo?','Está certo?');return}
  if(st==='endereco'){pend=parseEnd(txt);tela('confEnd',false);mostra(esc(pend),'Endereço da obra: '+pend+'. Está certo?','Está certo?');return}
  if(st==='cliente'){pend=parseNome(txt);tela('confCli',false);mostra(esc(pend),'Cliente: '+pend+'. Está certo? Verde é certo, vermelho é errado.','Está certo?');return}
  if(st==='item'){const it=parseItem(txt);
   if(!it||!it.unit){$('fala').className='';$('fala').textContent='Não entendi o valor: “'+txt+'”';say('Não entendi o valor. Aperte o microfone e fale de novo o serviço e o valor.');return}
-  pend=it;tela('confItem',false);
-  const t=it.qtd*it.unit;
-  mostra(esc(it.desc)+(it.qtd>1?'<br>'+it.qtd+' × '+brl(it.unit):'')+'<b>'+brl(t)+'</b>',
-   it.desc+'. '+(it.qtd>1?it.qtd+' vezes '+ext(it.unit)+', dá '+ext(t):ext(t))+'. Está certo?','Está certo?')}}
+  mostraItem(it)}}
+function mostraItem(it){pend=it;tela('confItem',false);
+ const t=it.qtd*it.unit;
+ mostra(esc(it.desc)+(it.qtd>1?'<br>'+it.qtd+' × '+brl(it.unit):'')+'<b>'+brl(t)+'</b>',
+  it.desc+'. '+(it.qtd>1?it.qtd+' vezes '+ext(it.unit)+', dá '+ext(t):ext(t))+'. Está certo?','Está certo?')}
+function paraEscuta(){if(!ouvindo)return;ouvindo=false;clearTimeout(silT);micOn(false);try{if(rec)rec.abort()}catch{}try{if(dict)dict.stop().catch(()=>{})}catch{}}
+function voltar(){cala();paraEscuta();$('digitar').classList.add('hide');
+ switch(st){
+  case 'cliente':q=null;tela('inicio');break;
+  case 'confCli':case 'endereco':tela('cliente');break;
+  case 'confEnd':tela('endereco');break;
+  case 'item':q.itens.length?menu():tela('endereco');break;
+  case 'confItem':q.itens.length?menu():tela('item');break;
+  case 'menu':mostraItem(q.itens.pop());break;
+  case 'pagamento':menu();break;
+  case 'confPag':tela('pagamento');break;
+  case 'pronto':{const h=store.get('orc.hist',[]);if(h[0]&&h[0].num===q.num){h.shift();store.set('orc.hist',h)}
+   if(store.get('orc.num',0)===q.num)store.set('orc.num',q.num-1);delete q.num;delete q.data;tela('pagamento');break}
+  default:tela('inicio')}}
 function total(){return q?q.itens.reduce((s,i)=>s+i.qtd*i.unit,0):0}
 function desenha(){if(!q)return;
  $('cli').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'+esc(q.cliente||'Cliente');
@@ -386,25 +411,27 @@ function menu(){tela('menu',false);$('ptxt').textContent='Mais algum serviço?';
 
 $('bNovo').onclick=()=>{q={cliente:'',itens:[]};tela('cliente')};
 $('bMic').onclick=ouvir;
+$('bVoltar').onclick=voltar;
 $('teclado').onclick=mostraTeclado;
 $('digitar').onsubmit=e=>{e.preventDefault();const v=$('txt').value.trim();if(v)recebe(v)};
 $('ouvir').onclick=()=>say(ultimaFala||TXT.inicio[1]);
 $('bSim').onclick=()=>{
  if(st==='confCli'){q.cliente=pend;tela('endereco');return}
  if(st==='confEnd'){q.endereco=pend;q.itens.length?menu():tela('item');return}
+ if(st==='confPag'){q.pag=pend;finaliza();return}
  if(st==='confItem'){q.itens.push(pend);menu()}};
-$('bNao').onclick=()=>{if(st==='confCli')tela('cliente');else if(st==='confEnd')tela('endereco');else tela('item')};
-$('bPular').onclick=()=>{q.endereco=q.endereco||'';q.itens.length?menu():tela('item')};
+$('bNao').onclick=()=>{if(st==='confPag')tela('pagamento');else if(st==='confCli')tela('cliente');else if(st==='confEnd')tela('endereco');else tela('item')};
+$('bPular').onclick=()=>{if(st==='pagamento'){q.pag=cfg.pag||'';finaliza();return}q.endereco=q.endereco||'';q.itens.length?menu():tela('item')};
 $('endl').onclick=()=>{if(q&&st!=='pronto')tela('endereco')};
 $('bMais').onclick=()=>tela('item');
 $('itens').onclick=e=>{const b=e.target.closest('button[data-n]');if(!b)return;const it=q.itens.splice(+b.dataset.n,1)[0];desenha();say('Apaguei: '+it.desc+'. Total agora: '+ext(total())+'.');if(!q.itens.length&&st==='menu')tela('item',false)};
-$('bFim').onclick=()=>{
- if(!q.itens.length){tela('item');return}
+$('bFim').onclick=()=>{if(!q.itens.length){tela('item');return}tela('pagamento')};
+function finaliza(){
  q.num=(store.get('orc.num',0)+1);store.set('orc.num',q.num);q.data=Date.now();
  const h=store.get('orc.hist',[]);h.unshift(q);store.set('orc.hist',h.slice(0,60));
  tela('pronto',false);$('ptxt').textContent='Orçamento pronto';$('fala').className='ok';
- $('fala').innerHTML=esc(q.cliente)+'<b>'+brl(total())+'</b>';
- say('Orçamento pronto para '+q.cliente+'. '+q.itens.length+(q.itens.length>1?' serviços':' serviço')+'. Total: '+ext(total())+'. Aperte o botão verde para enviar.')};
+ $('fala').innerHTML=esc(q.cliente)+'<b>'+brl(total())+'</b>'+(q.pag?'<small style="display:block;font-size:15px;font-weight:600">'+esc(q.pag)+'</small>':'');
+ say('Orçamento pronto para '+q.cliente+'. '+q.itens.length+(q.itens.length>1?' serviços':' serviço')+'. Total: '+ext(total())+'. '+(q.pag?'Pagamento: '+q.pag+'. ':'')+'Aperte o botão verde para enviar.')}
 $('bEnviar').onclick=()=>enviar(q);
 $('bNovo2').onclick=()=>{q=null;tela('inicio')};
 
@@ -464,7 +491,7 @@ function gerarPDF(o){
  const E=d.splitTextToSize('('+ext(tot)+')',X1-X0-100);d.text(E,X0,y+8);
  y+=30;d.setTextColor(20,24,31);
  const bloco=(t,v)=>{if(!v)return;d.setFont('helvetica','bold');d.setFontSize(11.5);d.text(t,M,y);d.setFont('helvetica','normal');d.setFontSize(11.5);const L=d.splitTextToSize(String(v),W-2*M);d.text(L,M,y+6);y+=10+L.length*5.4};
- bloco('Forma de pagamento',cfg.pag);bloco('Observações',cfg.obs);
+ bloco('Forma de pagamento',o.pag!=null?o.pag:cfg.pag);bloco('Observações',cfg.obs);
  y=Math.max(y+16,262);if(y>280){d.addPage();y=40}
  d.setDrawColor(20,24,31);d.setLineWidth(.3);d.line(W/2-45,y,W/2+45,y);d.setFontSize(11);d.setFont('helvetica','normal');
  d.text(cfg.resp||cfg.nome||NOME_PADRAO,W/2,y+6,{align:'center'});
@@ -490,7 +517,7 @@ function abreHist(){const h=store.get('orc.hist',[]);
 $('bHist').onclick=abreHist;$('histX').onclick=()=>$('hist').classList.add('hide');
 $('histL').onclick=e=>{const b=e.target.closest('button[data-o]');if(!b)return;const o=store.get('orc.hist',[])[+b.dataset.o];if(!o)return;
  if(b.dataset.a==='env')enviar(o);
- else say('Orçamento para '+o.cliente+'. '+(o.endereco?'Endereço: '+o.endereco+'. ':'')+o.itens.map(i=>i.desc+', '+ext(i.qtd*i.unit)).join('. ')+'. Total: '+ext(o.itens.reduce((s,i)=>s+i.qtd*i.unit,0))+'.')};
+ else say('Orçamento para '+o.cliente+'. '+(o.endereco?'Endereço: '+o.endereco+'. ':'')+o.itens.map(i=>i.desc+', '+ext(i.qtd*i.unit)).join('. ')+'. Total: '+ext(o.itens.reduce((s,i)=>s+i.qtd*i.unit,0))+'.'+(o.pag?' Pagamento: '+o.pag+'.':''))};
 
 /* ---------- configuração ---------- */
 const F=$('cfgF');
