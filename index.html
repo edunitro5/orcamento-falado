@@ -16,6 +16,7 @@
   2.3 2026-12-13  PDF: topo e TOTAL em micro xadrez cinza
   2.4 2026-12-13  Forma de pagamento falada no fim do orçamento (ou botão cinza para usar a de sempre); vai para o PDF
   2.5 2026-12-13  Botão Voltar em todas as telas do orçamento
+  2.6 2026-12-14  Apagar orçamentos feitos: botão vermelho em cada um e Apagar todos (toque duas vezes)
 -->
 <html lang="pt-BR">
 <head>
@@ -58,7 +59,7 @@ header h1{font-size:20px;font-weight:900;margin:0;flex:1;line-height:1.1;overflo
 <header>
   <img id="hlogo" alt="">
   <h1 id="empresa">Calhas Arruda</h1>
-  <button id="vtag" aria-label="Diagnóstico">v2.5</button>
+  <button id="vtag" aria-label="Diagnóstico">v2.6</button>
   <button class="ib" id="bHist" aria-label="Orçamentos feitos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
   <button class="ib" id="bCfg" aria-label="Configurar empresa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15.2H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -178,6 +179,9 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
 .hrow div{flex:1}.hrow b{display:block;font-size:18px}.hrow small{color:var(--soft)}
 .hrow button{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:none}
 .hrow button svg{width:26px;height:26px}
+.hrow button.conf{width:auto;padding:0 12px;font-size:16px;font-weight:900}
+#apagaTodos{margin:18px auto 4px;display:flex;align-items:center;gap:8px;color:#fff;border-radius:16px;padding:14px 20px;font-size:18px;font-weight:800}
+#apagaTodos svg{width:24px;height:24px}
 </style>
 <section class="ov hide" id="cfg">
   <header><h1>Dados da empresa</h1><button class="ib" id="cfgX" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
@@ -204,7 +208,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 1
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
-const VERSAO='2.5';
+const VERSAO='2.6';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -512,10 +516,19 @@ async function enviar(o){
  say(salvo?'PDF salvo no celular, na pasta de downloads.':'Não consegui salvar o PDF.')}
 /* ---------- histórico ---------- */
 function abreHist(){const h=store.get('orc.hist',[]);
- $('histL').innerHTML=h.length?h.map((o,n)=>'<div class="hrow"><div><b>'+esc(o.cliente||'Cliente')+'</b>'+(o.endereco?'<small>'+esc(o.endereco)+'</small><br>':'')+'<small>Nº '+String(o.num).padStart(4,'0')+' · '+dataBR(o.data)+' · '+brl(o.itens.reduce((s,i)=>s+i.qtd*i.unit,0))+'</small></div><button class="b" data-o="'+n+'" data-a="ouvir" aria-label="Ouvir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button><button class="g" data-o="'+n+'" data-a="env" aria-label="Enviar de novo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>').join(''):'<p class="note">Nenhum orçamento ainda.</p>';
- $('hist').classList.remove('hide');say(h.length?'Aqui estão os orçamentos feitos. O botão amarelo lê, o verde envia de novo.':'Nenhum orçamento ainda.')}
-$('bHist').onclick=abreHist;$('histX').onclick=()=>$('hist').classList.add('hide');
-$('histL').onclick=e=>{const b=e.target.closest('button[data-o]');if(!b)return;const o=store.get('orc.hist',[])[+b.dataset.o];if(!o)return;
+ $('histL').innerHTML=h.length?h.map((o,n)=>'<div class="hrow"><div><b>'+esc(o.cliente||'Cliente')+'</b>'+(o.endereco?'<small>'+esc(o.endereco)+'</small><br>':'')+'<small>Nº '+String(o.num).padStart(4,'0')+' · '+dataBR(o.data)+' · '+brl(o.itens.reduce((s,i)=>s+i.qtd*i.unit,0))+'</small></div><button class="b" data-o="'+n+'" data-a="ouvir" aria-label="Ouvir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button><button class="g" data-o="'+n+'" data-a="env" aria-label="Enviar de novo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button><button class="r" data-o="'+n+'" data-a="del" aria-label="Apagar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div>').join('')+'<button class="r" id="apagaTodos" data-a="todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>Apagar todos</button>':'<p class="note">Nenhum orçamento ainda.</p>';
+ $('hist').classList.remove('hide')}
+function abreHistFala(){abreHist();const n=store.get('orc.hist',[]).length;say(n?'Aqui estão os orçamentos feitos. O botão amarelo lê, o verde envia de novo, o vermelho apaga.':'Nenhum orçamento ainda.')}
+let armado=null,armT=0;
+function confirma(b,txt){if(armado===b)return true;
+ if(armado)abreHist();armado=b;b.classList.add('conf');b.textContent=txt;say('Para apagar, toque de novo no botão vermelho.');
+ clearTimeout(armT);armT=setTimeout(()=>{if(armado===b){armado=null;abreHist()}},5000);return false}
+$('bHist').onclick=abreHistFala;$('histX').onclick=()=>$('hist').classList.add('hide');
+$('histL').onclick=e=>{const t=e.target.closest('button[data-a]');if(!t)return;
+ if(t.dataset.a==='todos'){if(!confirma(t,'Toque de novo para apagar todos'))return;armado=null;clearTimeout(armT);store.set('orc.hist',[]);abreHist();say('Todos os orçamentos foram apagados.');return}
+ if(t.dataset.a==='del'){if(!confirma(t,'Apagar?'))return;armado=null;clearTimeout(armT);const h=store.get('orc.hist',[]);const x=h.splice(+t.dataset.o,1)[0];store.set('orc.hist',h);abreHist();say('Orçamento de '+((x&&x.cliente)||'cliente')+' apagado.');return}
+ if(armado){armado=null;clearTimeout(armT);abreHist()}
+ const b=t;const o=store.get('orc.hist',[])[+b.dataset.o];if(!o)return;
  if(b.dataset.a==='env')enviar(o);
  else say('Orçamento para '+o.cliente+'. '+(o.endereco?'Endereço: '+o.endereco+'. ':'')+o.itens.map(i=>i.desc+', '+ext(i.qtd*i.unit)).join('. ')+'. Total: '+ext(o.itens.reduce((s,i)=>s+i.qtd*i.unit,0))+'.'+(o.pag?' Pagamento: '+o.pag+'.':''))};
 
